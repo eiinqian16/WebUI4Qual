@@ -1,0 +1,13 @@
+#!/bin/sh
+# /etc/hotplug.d/net/30-ap-isolation
+#
+# Re-applies bridge port isolation whenever a Wi-Fi interface appears - a
+# Wi-Fi restart or reboot re-adds the bridge port with "isolated" cleared.
+# The interface is added to br-lan shortly after it is created, so wait a
+# moment before applying.
+
+[ "$ACTION" = "add" ] || exit 0
+[ -e "/sys/class/net/$INTERFACE/phy80211" ] || [ -d "/sys/class/net/$INTERFACE/wireless" ] || exit 0
+[ -x /usr/sbin/ap-isolation-apply ] || exit 0
+
+( sleep 3; /usr/sbin/ap-isolation-apply ) >/dev/null 2>&1 &

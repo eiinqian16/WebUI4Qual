@@ -1,0 +1,27 @@
+#!/bin/sh
+[ "$ACTION" = "add" ] || exit 0
+[ "$PRODUCT" = "1286/4e3c/100" ] || exit 0
+
+. /usr/lib/modem-common.sh
+
+USBIF=$(basename "$DEVPATH")
+logger -t cdc-defer "USB add: $USBIF, unbinding all net drivers"
+
+for NETDRV in cdc_ether cdc_ncm cdc_mbim rndis_host; do
+    DRVPATH="/sys/bus/usb/drivers/$NETDRV"
+    [ -d "$DRVPATH" ] || continue
+    for IF in 0 1; do
+        IFNAME="${USBIF}:1.${IF}"
+        [ -e "$DRVPATH/$IFNAME" ] || continue
+        echo "$IFNAME" > "$DRVPATH/unbind" 2>/dev/null
+        logger -t cdc-defer "Unbound $IFNAME from $NETDRV"
+    done
+done
+
+# ttyUSB numbering can shift on a replug - re-probe which port is primary
+# vs secondary and bounce the band watchdog so it doesn't keep talking to
+# a now-stale/wrong device node. Give the module a few seconds to finish
+# enumerating its tty nodes before probing (untested timing - adjust if
+# the AT port isn't up yet at this point on real hardware).
+sleep 3
+refresh_modem_ttys

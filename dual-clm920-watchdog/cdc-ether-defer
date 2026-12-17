@@ -1,0 +1,172 @@
+#!/bin/sh /etc/rc.common
+
+START=25
+STOP=10
+
+. /usr/lib/modem-common.sh
+
+send_at() {
+    send_at_locked "$1" "$2"
+}
+
+configure_modem() {
+    TTY="$1"
+    GWIP="$2"
+    logger -t cdc-defer "Configuring $TTY with gateway $GWIP"
+    NEEDS_REBOOT=0
+
+    USBCFG=$(send_at "$TTY" "AT+USBCFG?")
+    echo "$USBCFG" | grep -q "4E3CE" || {
+        send_at "$TTY" "AT+USBCFG=4E3CE"
+        sleep 1
+        NEEDS_REBOOT=1
+    }
+
+    CURRENT=$(send_at "$TTY" "AT+DHCPADDR?")
+    echo "$CURRENT" | grep -q "$GWIP" || {
+        send_at "$TTY" "AT+DHCPADDR=\"${GWIP}\",100,200"
+        sleep 1
+        NEEDS_REBOOT=1
+    }
+
+    # Bootstrap band config: BOTH modems start with the full mask.
+    # The watchdog (below) narrows the secondary modem live, once both
+    # are attached — this file no longer tries to statically split them.
+    #
+    # Confirmed on real hardware: AT*BAND? echoes back 9 comma fields, not
+    # the 8 the set command takes, and it reports the module's *actual*
+    # GSM/UMTS band capability in fields 2-3 (e.g. "78,145") rather than
+    # the "0,0" we write for them - so a literal full-string comparison
+    # against what we sent can never match. Only compare the two fields
+    # we actually manage (LTEbandH=field4, LTEbandL=field5).
+    BAND=$(send_at "$TTY" "AT*BAND?")
+    logger -t cdc-defer "Band config on $TTY: $BAND"
+    BANDLINE=$(echo "$BAND" | grep '\*BAND:')
+    CURLTEH=$(echo "$BANDLINE" | awk -F',' '{gsub(/[^0-9]/,"",$4); print $4}')
+    CURLTEL=$(echo "$BANDLINE" | awk -F',' '{gsub(/[^0-9]/,"",$5); print $5}')
+    if [ "$CURLTEH" = "$FULL_LTEBANDH" ] && [ "$CURLTEL" = "$FULL_LTEBANDL" ]; then
+        logger -t cdc-defer "$TTY LTE band mask already ${FULL_LTEBANDH}/${FULL_LTEBANDL}"
+    else
+        send_at "$TTY" "AT*BAND=5,0,0,${FULL_LTEBANDH},${FULL_LTEBANDL},0,2,0"
+        sleep 1
+        NEEDS_REBOOT=1
+        # Note: per the AT manual, AT*BAND saves to NVM and resets the UE
+        # on its own — unlike USBCFG/DHCPADDR above, it doesn't need the
+        # trailing AT+CFUN=1,1 to take effect. Verify in testing; if it
+        # doesn't actually reset reliably in practice, add one here.
+    fi
+
+    # Enable the band-change URC. This is NOT NVM-saved/reset like
+    # AT*BAND, so it's cheap to re-assert every boot without affecting
+    # NEEDS_REBOOT.
+    #
+    # Confirmed on real hardware: AT*BANDIND? replies "*BANDIND: <mode>,
+    # <band>,<AcT>" (3 fields - field3=7 for LTE matches the manual's
+    # AcT=7), so the enable-state echo is field1, not the whole prefix.
+    BANDIND=$(send_at "$TTY" "AT*BANDIND?")
+    BANDIND_MODE=$(echo "$BANDIND" | grep '\*BANDIND:' | awk -F',' '{gsub(/[^0-9]/,"",$1); print $1}')
+    [ "$BANDIND_MODE" = "1" ] || send_at "$TTY" "AT*BANDIND=1"
+
+    if [ "$NEEDS_REBOOT" = "1" ]; then
+        send_at "$TTY" "AT+CFUN=1,1"
+        logger -t cdc-defer "Modem $TTY rebooting to apply changes"
+        return 1
+    fi
+    logger -t cdc-defer "$TTY already configured, skipping reboot"
+    return 0
+}
+
+has_clm920_usb() {
+    for d in /sys/bus/usb/devices/*/; do
+        [ "$(cat "$d/idVendor" 2>/dev/null)" = "1286" ] && \
+            [ "$(cat "$d/idProduct" 2>/dev/null)" = "4e3c" ] && return 0
+    done
+    return 1
+}
+
+# Hard cap on the whole start(): this runs at S25, so if anything in it
+# blocks (a modem port that never answers, a stuck microcom), every later
+# init script - including rc.local / bootup_ini_v2.sh - never runs. Normal
+# worst case (two CLM920s, both reconfigured + 20s settle) is ~70s.
+CDC_DEFER_MAX_SECS=120
+
+# kill_tree <pid> - kill a process and all its descendants (the subshell's
+# microcom/timeout children would otherwise survive and hold the tty)
+kill_tree() {
+    local p child
+    for p in /proc/[0-9]*; do
+        child=${p#/proc/}
+        [ "$(awk '{print $4}' "$p/stat" 2>/dev/null)" = "$1" ] && kill_tree "$child"
+    done
+    kill -9 "$1" 2>/dev/null
+}
+
+start() {
+    start_configure &
+    local pid=$! waited=0
+    while kill -0 "$pid" 2>/dev/null; do
+        if [ "$waited" -ge "$CDC_DEFER_MAX_SECS" ]; then
+            logger -t cdc-defer "Still running after ${CDC_DEFER_MAX_SECS}s - killing it so boot can continue (check modem AT ports)"
+            kill_tree "$pid"
+            break
+        fi
+        sleep 1
+        waited=$((waited + 1))
+    done
+    wait "$pid" 2>/dev/null
+    return 0
+}
+
+start_configure() {
+    # Only CLM920s (1286:4e3c) are handled here. Probing other modems'
+    # ttys (e.g. an RM500U's DIAG/log ports) sends them stray "AT" text and
+    # recorded their ports as modem ttys, which then had the band watchdog
+    # polling a non-CLM920 every 15s.
+    if ! has_clm920_usb; then
+        logger -t cdc-defer "No CLM920 (1286:4e3c) on USB - nothing to configure"
+        rm -f /tmp/modem_primary_tty /tmp/modem_secondary_tty
+        return 0
+    fi
+
+    NEEDS_REBOOT=0
+    MODEM1_TTY=""
+    MODEM2_TTY=""
+
+    PORT1=$(find_at_port /dev/ttyUSB0 /dev/ttyUSB1 /dev/ttyUSB2)
+    PORT2=$(find_at_port /dev/ttyUSB3 /dev/ttyUSB4 /dev/ttyUSB5)
+
+    # Record a port only once it has identified itself as a CLM920, so the
+    # role files never point the watchdog at some other modem.
+    if [ -n "$PORT1" ] && is_clm920 "$PORT1"; then
+        MODEM1_TTY="$PORT1"
+        configure_modem "$MODEM1_TTY" "192.168.55.1" || NEEDS_REBOOT=1
+    fi
+    if [ -n "$PORT2" ] && is_clm920 "$PORT2"; then
+        MODEM2_TTY="$PORT2"
+        configure_modem "$MODEM2_TTY" "192.168.56.1" || NEEDS_REBOOT=1
+    fi
+
+    if [ "$NEEDS_REBOOT" = "1" ]; then
+        sleep 20
+    fi
+
+    # Persist the tty↔role mapping so the watchdog doesn't have to
+    # re-probe/re-identify which port is primary vs secondary.
+    echo "$MODEM1_TTY" > /tmp/modem_primary_tty
+    echo "$MODEM2_TTY" > /tmp/modem_secondary_tty
+
+    for d in /sys/bus/usb/devices/*/; do
+        v=$(cat "$d/idVendor" 2>/dev/null)
+        p=$(cat "$d/idProduct" 2>/dev/null)
+        [ "$v" = "1286" ] && [ "$p" = "4e3c" ] || continue
+        DEV=$(basename "$d")
+        for NETDRV in cdc_ether cdc_ncm cdc_mbim rndis_host; do
+            DRVPATH="/sys/bus/usb/drivers/$NETDRV"
+            [ -d "$DRVPATH" ] || continue
+            echo "${DEV}:1.0" > "$DRVPATH/bind" 2>/dev/null
+            echo "${DEV}:1.1" > "$DRVPATH/bind" 2>/dev/null
+        done
+    done
+}
+
+stop() { :; }

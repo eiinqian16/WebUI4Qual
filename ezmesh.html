@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>EZMesh</title>
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="css/wireless.css">
+    <script src="js/viewport_lock.js"></script>
+
+</head>
+
+<body>
+
+    <div class="box ezmesh-page">
+        <h1 data-i18n="ezmesh.title">EZMesh</h1>
+        <p class="description" data-i18n="ezmesh.desc">Set this router as a mesh controller or agent and pair nodes with WPS.</p>
+        <hr>
+
+        <!-- Mode Selection -->
+        <section class="wdev mesh-card">
+            <div class="wdev-head">
+                <div class="wdev-title">
+                    <span class="wdev-icon" aria-hidden="true">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M11 7.2 6.2 16.8M13 7.2l4.8 9.6M7.5 19h9"/></svg>
+                    </span>
+                    <h3 data-i18n="ezmesh.mode_selection">Mode Selection</h3>
+                </div>
+                <span id="ezmeshStatus" class="mesh-status"></span>
+            </div>
+
+            <div class="mesh-body">
+                <div class="mesh-options">
+                    <label class="mesh-option" for="toggleController">
+                        <div class="mesh-option-head">
+                            <span class="mesh-option-icon" aria-hidden="true">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+                            </span>
+                            <span class="mesh-option-title" data-i18n="ezmesh.controller">Controller</span>
+                            <span class="switch">
+                                <input type="checkbox" id="toggleController">
+                                <span class="slider"></span>
+                            </span>
+                        </div>
+                        <div class="toggle-explanation" data-i18n-html="ezmesh.controller_explanation">
+                            The controller manages the entire network.<br>
+                            It coordinates communication between all connected agent nodes.<br>
+                            Make sure at least one controller is active before starting EZMesh.
+                        </div>
+                    </label>
+
+                    <label class="mesh-option" for="toggleAgent">
+                        <div class="mesh-option-head">
+                            <span class="mesh-option-icon" aria-hidden="true">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+                            </span>
+                            <span class="mesh-option-title" data-i18n="ezmesh.agent">Agent</span>
+                            <span class="switch">
+                                <input type="checkbox" id="toggleAgent">
+                                <span class="slider"></span>
+                            </span>
+                        </div>
+                        <div class="toggle-explanation" data-i18n-html="ezmesh.agent_explanation">
+                            The agent connects to a controller to extend network coverage.<br>
+                            Each agent receives instructions from the controller.<br>
+                            Ensure the agent is powered on and in range of the controller.
+                        </div>
+                    </label>
+                </div>
+
+                <button id="startBtn" class="ezmesh-btn" data-enabled="false" data-i18n="ezmesh.start_ezmesh">Start EZMesh</button>
+            </div>
+        </section>
+
+        <!-- WPS Pairing -->
+        <section class="wdev mesh-card">
+            <div class="wdev-head">
+                <div class="wdev-title">
+                    <span class="wdev-icon" aria-hidden="true">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    </span>
+                    <h3 data-i18n="ezmesh.wps_pairing">WPS Pairing</h3>
+                </div>
+            </div>
+            <div class="mesh-body">
+                <div id="wpsNote" class="note mesh-note" data-i18n-html="ezmesh.wps_note">
+                    Start WPS pairing after completing EZMesh configuration for both controller and agent.<br>
+                    WPS should be pressed on both controller and agent sides.<br>
+                    Pairing will be done within 2 minutes. Check the wireless section to confirm the controller and agent
+                    connection.
+                </div>
+                <button id="wpsBtn" class="wps-button" data-i18n="ezmesh.run_wps_pairing">Run WPS Pairing</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Loading overlay -->
+    <div id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div id="loading-text" data-i18n="common.loading">Loading...</div>
+    </div>
+
+    <script src="js/ezmesh.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", initEzmesh);
+    </script>
+
+</body>
+
+</html>

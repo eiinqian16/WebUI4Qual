@@ -1,0 +1,85 @@
+#!/bin/sh
+# /usr/sbin/wifi-country-auto
+#
+# Sets the Wi-Fi regulatory country from the router's public IP (GeoIP).
+# Called from /etc/hotplug.d/iface/90-wifi-country when an interface comes
+# up; runs at most once per boot, and only once the router has a default
+# route.
+#
+# Skipped when the user picked a country by hand: the web UI, add-interface
+# and the BLE bridge set system.@system[0].wifi_country_manual=1 when they
+# change the country. To hand control back to auto-detection:
+#   uci set system.@system[0].wifi_country_manual=0; uci commit system
+#   rm -f /tmp/wifi-country-done; wifi-country-auto
+#
+# Usage: wifi-country-auto [-f]   (-f: ignore the manual flag and run again)
+
+TAG="wifi-country"
+DONE_FILE="/tmp/wifi-country-done"
+LOCK_DIR="/tmp/wifi-country.lock"
+
+FORCE=0
+[ "$1" = "-f" ] && FORCE=1
+
+log() { logger -t "$TAG" "$*"; }
+
+if [ "$FORCE" != 1 ]; then
+    [ "$(uci -q get system.@system[0].wifi_country_manual)" = "1" ] && exit 0
+    [ -f "$DONE_FILE" ] && exit 0
+fi
+
+# Several interfaces can come up together; let only one instance work.
+# (mkdir is atomic, and works on every busybox build.)
+mkdir "$LOCK_DIR" 2>/dev/null || exit 0
+trap 'rmdir "$LOCK_DIR" 2>/dev/null' EXIT
+
+# Re-check after taking the lock; another instance may have just finished.
+[ "$FORCE" != 1 ] && [ -f "$DONE_FILE" ] && exit 0
+
+# No default route yet means no internet yet; a later ifup will retry.
+ip route show default 2>/dev/null | grep -q . || \
+    ip -6 route show default 2>/dev/null | grep -q . || exit 0
+
+# Prints an upper-case two-letter country code, or nothing.
+lookup() {
+    uclient-fetch -q -T 5 -O - "$1" 2>/dev/null | tr -d '\r\n\t ' | tr 'a-z' 'A-Z'
+}
+
+CC=""
+for i in 1 2 3 4 5; do
+    for url in https://ipapi.co/country/ https://ifconfig.co/country-iso; do
+        CC=$(lookup "$url")
+        echo "$CC" | grep -qE '^[A-Z]{2}$' && break 2
+        CC=""
+    done
+    sleep 5
+done
+
+if [ -z "$CC" ]; then
+    log "GeoIP lookup failed, keeping current country"
+    exit 0
+fi
+
+# Only a code the web UI also knows (db/country-db.json); skips junk answers.
+DB="/www/webUI/db/country-db.json"
+if [ -f "$DB" ] && ! grep -q "\"$CC\"" "$DB"; then
+    log "GeoIP returned unknown code '$CC', ignoring"
+    exit 0
+fi
+
+touch "$DONE_FILE"
+
+changed=0
+for dev in $(uci -q show wireless | sed -n "s/^wireless\.\([^.=]*\)=wifi-device$/\1/p"); do
+    [ "$(uci -q get wireless.$dev.country)" = "$CC" ] && continue
+    uci set wireless.$dev.country="$CC"
+    changed=1
+done
+
+if [ "$changed" = 1 ]; then
+    uci commit wireless
+    log "country set to $CC, reloading Wi-Fi"
+    wifi reload
+else
+    log "country already $CC"
+fi

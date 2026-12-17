@@ -1,0 +1,12 @@
+#!/bin/sh
+# /etc/hotplug.d/iface/90-wifi-country
+#
+# When a network interface comes up, try to set the Wi-Fi country from
+# GeoIP. wifi-country-auto itself checks for internet, the manual flag and
+# whether it already ran this boot. It runs in the background because the
+# lookup can take a while and hotplug scripts must not block.
+
+[ "$ACTION" = "ifup" ] || exit 0
+[ -x /usr/sbin/wifi-country-auto ] || exit 0
+
+( sleep 5; /usr/sbin/wifi-country-auto ) >/dev/null 2>&1 &

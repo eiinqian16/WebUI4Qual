@@ -1,0 +1,45 @@
+#!/bin/sh
+[ "$ACTION" = "add" ] || exit 0
+
+. /usr/lib/modem-common.sh
+
+DEVBASE=$(readlink -f /sys/class/net/$INTERFACE/device 2>/dev/null)
+[ -z "$DEVBASE" ] && exit 0
+
+D="$DEVBASE"
+VENDOR=""
+for i in 1 2 3 4 5; do
+    D=$(dirname "$D")
+    VENDOR=$(cat "$D/idVendor" 2>/dev/null)
+    [ -n "$VENDOR" ] && break
+done
+[ "$VENDOR" = "1286" ] || exit 0
+
+USBPORT=$(basename "$D")
+
+case "$USBPORT" in
+    1-1.1) NEWNAME="usb0" ;;
+    1-1.3) NEWNAME="usb1" ;;
+    *)
+        if ip link show usb0 > /dev/null 2>&1; then
+            NEWNAME="usb1"
+        else
+            NEWNAME="usb0"
+        fi
+        ;;
+esac
+
+if ip link show "$NEWNAME" > /dev/null 2>&1; then
+    logger -t wan-rename "SKIP: $NEWNAME already exists (port=$USBPORT interface=$INTERFACE)"
+    exit 0
+fi
+
+logger -t wan-rename "Renaming $INTERFACE to $NEWNAME (port=$USBPORT)"
+ip link set "$INTERFACE" name "$NEWNAME" 2>/dev/null
+
+# ttyUSB numbering can shift on a replug - re-probe which port is primary
+# vs secondary and bounce the band watchdog so it doesn't keep talking to
+# a now-stale/wrong device node. By the time the net interface shows up
+# the module's AT port should already be enumerated, so no extra delay
+# here (unlike 10-modem-defer's USB-add hook).
+refresh_modem_ttys

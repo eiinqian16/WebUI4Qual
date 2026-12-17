@@ -1,0 +1,14 @@
+{
+  "name": "airion-web-gui",
+  "version": "1.0.0",
+  "description": "Airion Router Web GUI",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "echo 'Build successful'"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

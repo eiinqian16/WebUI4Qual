@@ -1,0 +1,2503 @@
+.wireless-header {
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.wireless-header h1 {
+    margin: 0;
+}
+
+#mlo-btn {
+    background-color: #149196;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    float: right;
+    margin-left: 20px;
+    margin-top: -5px;
+}
+
+#mlo-btn:hover {
+    background-color: #14686b;
+}
+
+
+.wifi-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+    overflow: hidden;
+    table-layout: fixed;
+}
+
+.wifi-table thead {
+    background-color: #ffffff !important;
+}
+
+.wifi-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.wifi-table th {
+    border-top: none;
+    border-right: none;
+    border-left: none;
+    border-bottom: 2px solid #ddd;
+    background-color: inherit;
+    padding: 10px;
+    text-align: left;
+}
+
+.wifi-table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+
+.wifi-table tr {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+}
+
+.wifi-table td:first-child {
+    width: 80%;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+.wifi-table td:last-child {
+    width: 20%;
+    white-space: nowrap;
+}
+
+.scan-btn,
+.add-btn {
+    background-color: rgba(255, 255, 255, 0.3);
+    /* 白色半透明背景 */
+    color: #1ab2b8;
+    padding: 5px 10px;
+    cursor: pointer;
+    border: none;
+    border-radius: 4px;
+    transition: background 0.3s, color 0.3s, opacity 0.3s;
+    margin-right: 5px;
+    font-weight: bold;
+    font-size: 1vw;
+}
+
+.scan-btn:hover,
+.add-btn:hover {
+    background-color: rgba(255, 255, 255, 0.5);
+    color: #36bbd9;
+}
+
+.edit-btn,
+.delete-btn {
+    margin-top: 1rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    border-radius: 0.5rem;
+    transition: background-color 0.15s;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    font-weight: bold;
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+}
+
+.edit-btn {
+    background-color: #1aa34c;
+}
+
+.edit-btn:hover {
+    background-color: #174E28;
+    opacity: 0.85;
+}
+
+.delete-btn {
+    background-color: #8B0000;
+}
+
+.delete-btn:hover {
+    background-color: #6B0000;
+    opacity: 0.85;
+}
+
+
+.modal-overlay {
+    visibility: hidden;
+    opacity: 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9998;
+    transition: opacity 0.3s ease, visibility 0s;
+}
+
+.modal-overlay.show {
+    visibility: visible;
+    opacity: 1;
+}
+
+.modal {
+    visibility: hidden;
+    opacity: 0;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+    width: 50%;
+    max-width: 600px;
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    transition: opacity 0.3s ease, visibility 0s;
+}
+
+.modal.show {
+    visibility: visible;
+    opacity: 1;
+}
+
+#editModal {
+    box-sizing: border-box;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+#editModal .modal-content {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+#editModal .modal-content input,
+#editModal .modal-content select {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+#editModal .add-interface-modal {
+    display: flex;
+    flex-direction: column;
+}
+
+#editModal .add-interface-form {
+    min-height: 0;
+}
+
+#editModal .add-interface-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+#editModal .add-interface-actions button {
+    flex: 1 1 0;
+    margin-top: 0;
+}
+
+.modal-content h3 {
+    margin-top: 0;
+    font-size: 1.5em;
+    color: #333;
+}
+
+.modal-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.modal-content table,
+.modal-content th,
+.modal-content td {
+    border: 1px solid #ddd;
+    height: 20px;
+}
+
+.modal-content th,
+.modal-content td {
+    padding: 10px;
+    text-align: left;
+}
+
+.modal-content th {
+    background-color: #f4f4f9;
+    font-weight: bold;
+}
+
+.modal-content button {
+    background: #1aa34c;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.modal-content button:hover {
+    background: #218838;
+}
+
+.modal-content .modal-close-btn {
+    background: #c22121 !important;
+    color: white;
+    padding: 10px 20px;
+    cursor: pointer;
+    margin-top: 10px;
+    border-radius: 5px;
+    transition: background 0.3s;
+    font-weight: bold;
+}
+
+.modal-content .modal-close-btn:hover {
+    background: #db2727 !important;
+}
+
+.scan-overlay {
+    visibility: hidden;
+    opacity: 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9997;
+    transition: opacity 0.3s ease, visibility 0s;
+}
+
+.scan-overlay.show {
+    visibility: visible;
+    opacity: 1;
+}
+
+#scanModal {
+    max-width: 90%;
+    width: 900px;
+    max-height: 80vh;
+    overflow: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9998;
+}
+
+#scan-modal-content {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+#scan-modal-content table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+#scan-modal-content th,
+#scan-modal-content td {
+    padding: 8px 12px;
+    text-align: left;
+    border: 1px solid #ddd;
+    white-space: normal;
+    word-break: break-word;
+}
+
+#scan-modal-content th {
+    background-color: #f4f4f4;
+}
+
+#scan-modal-content thead {
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 2;
+}
+
+.join-btn {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.join-btn:hover {
+    background-color: #218838;
+}
+
+#password-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10000;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    display: none;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s ease, visibility 0s;
+}
+
+#password-modal.show {
+    display: block;
+    visibility: visible;
+    opacity: 1;
+}
+
+#loading-overlay {
+    visibility: hidden;
+    opacity: 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    transition: opacity 0.3s ease, visibility 0s;
+    flex-direction: column;
+}
+
+#loading-overlay.show {
+    visibility: visible;
+    opacity: 1;
+}
+
+.loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 6px solid rgba(255, 255, 255, 0.3);
+    border-top: 6px solid white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 10px;
+}
+
+#loading-text {
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.wifi-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-direction: column;
+    flex: 0 0 80%;
+}
+
+.wifi-header-content {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    align-items: center;
+}
+
+.wifi-header h3 {
+    font-size: 1.2vw;
+    margin-bottom: 5px;
+}
+
+.wifi-info {
+    font-size: 0.7vw;
+    color: #178748;
+    margin-top: 2px;
+}
+
+.wifi-info-item,
+.wifi-info-label,
+.wifi-info-value {
+    display: inline;
+}
+
+.main-wifi-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.header-buttons {
+    flex: 0 0 20%;
+    display: flex;
+    gap: 10px;
+}
+
+.header-buttons .scan-btn,
+.header-buttons .add-btn {
+    margin-right: 0;
+}
+
+.station-box table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+    overflow: hidden;
+    table-layout: fixed;
+}
+
+.station-box th,
+.station-box td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    text-align: center;
+    border: 0px solid #ddd;
+    border-bottom: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+
+.station-box th {
+    color: #000000;
+    border-top: none;
+    border-right: none;
+    border-left: none;
+    border-bottom: 2px solid #ddd;
+    background-color: inherit;
+    padding: 10px;
+    text-align: left;
+}
+
+.ssid-mode-bssid-column {
+    padding-left: 10px;
+}
+
+.ssid-mode-bssid-wrapper {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 6px;
+}
+
+.ssid {
+    font-size: 1.1vw;
+    white-space: nowrap;
+}
+
+.mode-bssid {
+    display: flex;
+    flex-direction: column;
+}
+
+.mode {
+    font-size: 0.7vw;
+    color: #777;
+}
+
+.mode::before {
+    content: "Mode : ";
+}
+
+.bssid {
+    font-size: 0.7vw;
+    color: #777;
+}
+
+.bssid::before {
+    content: "BSSID : ";
+}
+
+:where(#main-content) button:disabled {
+    background-color: #FFFFFF !important;
+    color: #FFFFFF !important;
+    cursor: not-allowed !important;
+    opacity: 0.6 !important;
+}
+
+
+:where(#main-content) input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid green;
+    border-radius: 4px;
+    display: inline-block;
+    position: relative;
+    cursor: pointer;
+
+    vertical-align: middle;
+    accent-color: green;
+    margin-right: 0px;
+}
+
+:where(#main-content) input[type="checkbox"]:checked {
+    background-color: green;
+    border-color: green;
+}
+
+:where(#main-content) input[type="checkbox"]:checked::after {
+    content: "✔";
+    font-size: 14px;
+    color: white;
+    position: absolute;
+    left: 3px;
+    top: -1px;
+    font-weight: bold;
+}
+
+.mlo-bands {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.modal-content .modal-reset-btn {
+    background: white;
+    color: #149196;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s, color 0.3s;
+    position: absolute;
+    right: 20px;
+    bottom: 15px;
+}
+
+.modal-content select {
+    width: 150px;
+}
+
+.modal-content .modal-reset-btn:hover {
+    background: white;
+    color: #0e686b;
+}
+
+#acktimeout-page #wifiListAck {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.ack-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.ack-table td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.ack-label {
+    font-weight: bold;
+    color: #333;
+}
+
+.ack-input {
+    width: 80px;
+    padding: 5px;
+    text-align: right;
+    border: none;
+    border-bottom: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.ack-unit {
+    margin-left: 5px;
+    color: #666;
+}
+
+.ack-btn-container {
+    text-align: left;
+    margin-top: 15px;
+}
+
+.ack-button {
+    background: #1aa34c;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    font-size: 14px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.ack-button:hover {
+    background: #218838;
+}
+
+.info-icon {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    line-height: 20px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+    color: #fff;
+    background-color: #007bff;
+    border-radius: 50%;
+    cursor: pointer;
+    margin-left: 10px;
+    transition: all 0.3s ease-in-out;
+}
+
+.info-icon:hover {
+    background-color: #0056b3;
+    transform: scale(1.1);
+}
+
+.info-tooltip {
+    display: none;
+    position: absolute;
+    background-color: #fff;
+    color: #333;
+    border: 1px solid #ccc;
+    padding: 10px;
+    border-radius: 5px;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2);
+    max-width: 250px;
+    font-size: 14px;
+    z-index: 1000;
+    margin-top: 5px;
+}
+
+.info-tooltip.show {
+    display: block;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#startBtn {
+    width: 100%;
+    padding: 1vw;
+    font-size: 1.1vw;
+    background-color: #B0B0B0;
+    /* grey by default */
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: not-allowed;
+    transition: background 0.3s ease;
+    margin-top: 12px;
+}
+
+/* Active state */
+/* EZMesh page: fixed type scale. The shared rules above size these in vw,
+   which on wide screens made "Mode Selection" (1.5vw) and the toggles/buttons
+   (1.1vw) larger than the 24px "EZMesh" page title. */
+.ezmesh-page h1 {
+    font-size: 24px;
+    line-height: 1.25;
+}
+
+.ezmesh-page .section-title {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 12px;
+}
+
+.ezmesh-page .toggle-row span {
+    font-size: 16px;
+    line-height: 1.3;
+}
+
+.ezmesh-page .note {
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.ezmesh-page .toggle-explanation {
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.ezmesh-page #startBtn,
+.ezmesh-page .wps-button {
+    padding: 12px 14px;
+    font-size: 15px;
+    line-height: 1.3;
+}
+
+#startBtn.active {
+    background-color: #43a047;
+    /* green */
+    cursor: pointer;
+}
+
+/* Hover effect */
+#startBtn.active:hover {
+    background-color: #388E3C;
+    /* darker green */
+}
+
+.card {
+    flex: 1;
+    padding: 30px;
+    background: white;
+    margin: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Toggle boxes */
+.toggle-box {
+    border: 2px solid #ccc;
+    border-radius: 10px;
+    padding: 1vw 1.5vw;
+    margin-bottom: 1.5vw;
+    background-color: #f9f9f9;
+    display: flex;
+    flex-direction: column;
+    /* stack vertically */
+}
+
+.toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.toggle-row span {
+    font-weight: bold;
+    font-size: 1.1vw;
+    /* optional, adjust size */
+    color: #04402e;
+    /* optional color matching your design */
+}
+
+.toggle-box:hover {
+    border-color: #4caf50;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.toggle-explanation {
+    margin-top: 10px;
+    font-size: 0.9vw;
+    color: #555;
+    width: 100%;
+}
+
+
+
+:where(#main-content) h2 {
+    color: #04402e;
+    font-size: 2vw;
+    margin-bottom: 0.5vw;
+    text-align: center;
+}
+
+.section-title {
+    color: #054d37;
+    font-size: 1.5vw;
+    margin-bottom: 1vw;
+}
+
+/* Divider line */
+:where(#main-content) hr {
+    height: 2px;
+    background-color: #3d0000;
+    border: none;
+    margin: 0.5vw 0 2vw 0;
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 3vw;
+    height: 1.5vw;
+    min-width: 50px;
+    min-height: 25px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: 0.25s;
+    border-radius: 34px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: calc(100% - 4px);
+    width: calc(50% - 4px);
+    left: 2px;
+    bottom: 2px;
+    background-color: white;
+    transition: 0.25s;
+    border-radius: 50%;
+}
+
+:where(#main-content) input:checked + .slider {
+    background-color: #4caf50;
+}
+
+:where(#main-content) input:checked + .slider:before {
+    transform: translateX(100%);
+}
+
+.wps-button {
+    margin-top: 12px;
+    background: #1aa34c;
+    width: 100%;
+    color: white;
+    border: none;
+    padding: 1vw;
+    font-size: 1.1vw;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.wps-button:hover {
+    background-color: #218838;
+}
+
+.blockBtnText {
+    display: none;
+}
+
+@media (max-width: 1000px) {
+    .main-wifi-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .wifi-header,
+    .header-buttons {
+        flex: none;
+        width: 100%;
+    }
+
+    .wifi-header h3 {
+        font-size: 16px;
+        line-height: 1.3;
+    }
+
+    .wifi-info {
+        display: block;
+        width: 100%;
+        font-size: 14px;
+    }
+
+    .wifi-info-separator {
+        display: none;
+    }
+
+    .wifi-info-item {
+        display: block;
+        padding: 7px 0;
+        border-bottom: 1px solid #eeeeee;
+        color: #111;
+    }
+
+    .wifi-info-item:last-child {
+        border-bottom: 0;
+    }
+
+    .wifi-info-label,
+    .wifi-info-value {
+        display: block;
+        line-height: 1.35;
+    }
+
+    .wifi-info-label {
+        margin-bottom: 3px;
+        font-weight: bold;
+        color: #111;
+    }
+
+    .header-buttons {
+        max-width: 100%;
+        flex-wrap: nowrap;
+        justify-content: stretch;
+        gap: 8px;
+    }
+
+    .scan-btn,
+    .add-btn {
+        display: inline-flex;
+        width: 50% !important;
+        min-width: 0;
+        margin-top: 0;
+        margin-right: 0;
+        padding: 10px 12px;
+        font-size: 14px;
+        flex: 1 1 0;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        color: #149196;
+        border: 1px solid #149196;
+        border-radius: 5px;
+    }
+
+    .scan-btn:hover,
+    .add-btn:hover {
+        background: white;
+        color: #0e686b;
+    }
+
+    .edit-btn,
+    .delete-btn {
+        display: inline-flex;
+        width: 50%;
+        min-width: 0;
+        height: 36px;
+        padding: 8px 12px;
+        font-size: 14px;
+        flex: 1 1 0;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .wifi-table {
+        table-layout: auto;
+    }
+
+    .modal {
+        width: calc(100vw - 24px);
+        max-width: calc(100vw - 24px);
+        max-height: calc(100dvh - 24px);
+        padding: 16px;
+        box-sizing: border-box;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    #editModal {
+        width: calc(100vw - 24px);
+        max-width: calc(100vw - 24px);
+        padding: 16px;
+    }
+
+    #editModal.add-interface-state {
+        height: calc(100dvh - 24px);
+        overflow: hidden;
+    }
+
+    #editModal .modal-content table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    .modal-content table,
+    .modal-content tbody,
+    .modal-content tr,
+    .modal-content td {
+        height: auto;
+    }
+
+    #editModal .modal-content td:first-child {
+        width: 42%;
+        font-weight: bold;
+    }
+
+    #editModal .modal-content td:last-child {
+        width: 58%;
+    }
+
+    #editModal .modal-content input,
+    #editModal .modal-content select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    #editModal .modal-content {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        overflow-x: hidden;
+    }
+
+    #editModal .modal-action-row,
+    #mloModal .modal-action-row {
+        display: flex;
+        order: 10;
+        gap: 8px;
+        width: 100%;
+    }
+
+    #editModal .modal-content .modal-save-btn,
+    #editModal .modal-content .modal-reset-btn,
+    #editModal .modal-content .modal-close-btn,
+    #mloModal .modal-content .modal-save-btn,
+    #mloModal .modal-content .modal-close-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    #editModal .modal-content .modal-save-btn,
+    #mloModal .modal-content .modal-save-btn,
+    #editModal .modal-content .modal-close-btn,
+    #mloModal .modal-content .modal-close-btn {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    #editModal .modal-content .modal-reset-btn {
+        position: static;
+        margin-top: 8px;
+        background: white;
+        color: #149196;
+        border: 1px solid #149196;
+        box-shadow: none;
+    }
+
+    #editModal:not(.add-interface-state) #edit-modal-content table,
+    #editModal:not(.add-interface-state) #edit-modal-content tbody,
+    #editModal:not(.add-interface-state) #edit-modal-content tr,
+    #editModal:not(.add-interface-state) #edit-modal-content td {
+        display: block;
+        width: 100% !important;
+        height: auto !important;
+        box-sizing: border-box;
+    }
+
+    #editModal:not(.add-interface-state) #edit-modal-content table {
+        border-collapse: separate;
+        border-spacing: 0;
+        table-layout: auto;
+        box-shadow: none;
+        overflow: visible;
+        margin-top: 6px;
+        padding: 10px 12px;
+    }
+
+    #editModal:not(.add-interface-state) #edit-modal-content tr {
+        padding: 9px 0;
+        border-bottom: 1px solid #eeeeee;
+    }
+
+    #editModal:not(.add-interface-state) #edit-modal-content tr:last-child {
+        border-bottom: 0;
+    }
+
+    #editModal:not(.add-interface-state) #edit-modal-content td {
+        border: 0;
+        padding: 0;
+    }
+
+    #editModal:not(.add-interface-state) #edit-modal-content td:first-child {
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+
+    #editModal:not(.add-interface-state) #edit-modal-content input,
+    #editModal:not(.add-interface-state) #edit-modal-content select {
+        width: 100%;
+        max-width: 100%;
+        min-height: 36px;
+        box-sizing: border-box;
+    }
+
+    #editModal.add-interface-state .modal-content,
+    #editModal.add-interface-state #edit-modal-content,
+    #editModal .add-interface-modal {
+        min-height: 0;
+    }
+
+    #editModal.add-interface-state #edit-modal-content,
+    #editModal .add-interface-modal {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    #editModal .add-interface-form {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-bottom: 16px;
+    }
+
+    #editModal .add-interface-modal table,
+    #editModal .add-interface-modal tbody,
+    #editModal .add-interface-modal tr,
+    #editModal .add-interface-modal td {
+        display: block;
+        width: 100% !important;
+        height: auto !important;
+        box-sizing: border-box;
+    }
+
+    #editModal .add-interface-modal table {
+        border-collapse: separate;
+        border-spacing: 0;
+        table-layout: auto;
+        box-shadow: none;
+        overflow: visible;
+        margin-top: 6px;
+        padding: 10px 12px;
+        box-sizing: border-box;
+    }
+
+    #editModal .add-interface-modal h3 {
+        margin: 0 0 10px;
+        line-height: 1.25;
+    }
+
+    #editModal .add-interface-modal table h3 {
+        margin-top: 16px;
+    }
+
+    #editModal .add-interface-modal tr {
+        padding: 9px 0;
+        border-bottom: 1px solid #eeeeee;
+    }
+
+    #editModal .add-interface-modal td {
+        border: 0;
+        padding: 0;
+    }
+
+    #editModal .add-interface-modal td:first-child {
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+
+    #editModal .add-interface-modal input,
+    #editModal .add-interface-modal select {
+        width: 100%;
+        max-width: 100%;
+        min-height: 36px;
+        box-sizing: border-box;
+    }
+
+    #editModal .add-interface-actions {
+        flex: 0 0 auto;
+        position: relative;
+        z-index: 2;
+        background: #ffffff;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 10px 0 0;
+        border-top: 1px solid #eeeeee;
+    }
+
+    #editModal .add-interface-actions button {
+        width: 100%;
+        margin-top: 0;
+        box-sizing: border-box;
+    }
+
+    #scanModal {
+        height: calc(100dvh - 72px);
+        overflow: hidden;
+        padding-bottom: 0;
+    }
+
+    #scanModal .modal-content {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    #scan-modal-content {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+        padding-bottom: 0;
+    }
+
+    #scan-modal-content h3 {
+        flex: 0 0 auto;
+    }
+
+    #scan-modal-content .scan-results-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    #scan-modal-content .scan-table,
+    #scan-modal-content .scan-table tbody,
+    #scan-modal-content .scan-table tr,
+    #scan-modal-content .scan-table td {
+        display: block;
+        width: 100%;
+        height: auto !important;
+        box-sizing: border-box;
+    }
+
+    #scan-modal-content .scan-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        table-layout: auto;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        overflow: visible;
+        margin-top: 10px;
+    }
+
+    #scan-modal-content .scan-table thead {
+        display: none;
+    }
+
+    #scan-modal-content .scan-table tr {
+        margin: 0 0 12px;
+        border: 1px solid #dddddd;
+        border-radius: 6px;
+        background: #ffffff;
+        overflow: hidden;
+    }
+
+    #scan-modal-content .scan-table tr:last-child {
+        margin-bottom: 0;
+    }
+
+    #scan-modal-content .scan-table td {
+        border: 0;
+        border-bottom: 1px solid #eeeeee;
+        padding: 10px 12px;
+        word-break: break-word;
+    }
+
+    #scan-modal-content .scan-table td:last-child {
+        border-bottom: 0;
+    }
+
+    #scan-modal-content .scan-table td::before {
+        display: block;
+        margin-bottom: 4px;
+        font-weight: bold;
+        color: #111111;
+        line-height: 1.3;
+    }
+
+    #scan-modal-content .scan-table td:nth-child(1)::before {
+        content: "Signal (dBm)";
+    }
+
+    #scan-modal-content .scan-table td:nth-child(2)::before {
+        content: "SSID";
+    }
+
+    #scan-modal-content .scan-table td:nth-child(3)::before {
+        content: "Channel";
+    }
+
+    #scan-modal-content .scan-table td:nth-child(4)::before {
+        content: "BSSID";
+    }
+
+    #scan-modal-content .scan-table td:nth-child(5)::before {
+        content: "Mode";
+    }
+
+    #scan-modal-content .scan-table td:nth-child(6)::before {
+        content: "Encryption";
+    }
+
+    #scan-modal-content .scan-table td:nth-child(7)::before {
+        content: none;
+        display: none;
+    }
+
+    #scan-modal-content .scan-table td:nth-child(7) {
+        padding: 10px 12px 12px;
+    }
+
+    #scan-modal-content .join-btn,
+    #scan-modal-content .modal-close-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    #scan-modal-content .scan-modal-footer {
+        flex: 0 0 auto;
+        position: relative;
+        z-index: 2;
+        background: #ffffff;
+        box-sizing: border-box;
+        margin: 0 -16px;
+        padding: 8px 16px 16px;
+    }
+
+    #scan-modal-content .modal-close-btn {
+        margin-top: 0;
+    }
+
+    #mlo-table,
+    #mlo-table tbody,
+    #mlo-table tr,
+    #mlo-table td {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    #mlo-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        table-layout: auto;
+        box-shadow: none;
+    }
+
+    #mlo-table tr {
+        padding: 9px 0;
+        border-bottom: 1px solid #eeeeee;
+    }
+
+    #mlo-table td {
+        border: 0;
+        padding: 0;
+    }
+
+    #mlo-table td:first-child {
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+
+    #mlo-table input[type="text"],
+    #mlo-table input[type="password"] {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    #wifi-list .wifi-table thead tr,
+    #wifi-list .wifi-table thead td {
+        display: block;
+        width: 100% !important;
+        box-sizing: border-box;
+    }
+
+    #wifi-list .wifi-table tbody tr {
+        display: block;
+        width: 100%;
+        border: 1px solid #ddd;
+        background: #fff;
+        overflow: hidden;
+    }
+
+    #wifi-list .wifi-table tbody td {
+        display: block;
+        width: 100% !important;
+        box-sizing: border-box;
+        border: 0;
+        padding: 10px 12px;
+    }
+
+    #wifi-list .wifi-table tbody td.actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: stretch;
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .wifi-table td:first-child,
+    .wifi-table td:last-child {
+        width: auto;
+    }
+
+    .wifi-table td:last-child {
+        white-space: normal;
+    }
+
+    .ssid-mode-bssid-wrapper {
+        display: block;
+        align-items: stretch;
+    }
+
+    .ssid,
+    .mode,
+    .bssid {
+        display: block;
+        padding: 9px 0;
+        border-bottom: 1px solid #eeeeee;
+        font-size: 15px;
+        line-height: 1.35;
+        white-space: normal;
+        color: #111;
+        word-break: break-word;
+    }
+
+    .ssid::before,
+    .mode::before,
+    .bssid::before {
+        display: block;
+        margin-bottom: 4px;
+        font-weight: bold;
+        color: #111;
+        line-height: 1.3;
+    }
+
+    .ssid::before {
+        content: "SSID";
+    }
+
+    .mode::before {
+        content: "Mode";
+    }
+
+    .bssid::before {
+        content: "BSSID";
+    }
+
+    .bssid {
+        border-bottom: 0;
+    }
+
+    .mode-bssid {
+        display: block;
+    }
+
+    .station-box table,
+    .station-box thead,
+    .station-box tbody,
+    .station-box tr,
+    .station-box td {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .station-box table {
+        border-collapse: separate;
+        border-spacing: 0;
+        table-layout: auto;
+        box-shadow: none;
+        background: transparent;
+    }
+
+    .station-box thead {
+        display: none;
+    }
+
+    .station-box tr {
+        margin-bottom: 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .station-box td {
+        border: 0;
+        border-bottom: 1px solid #eee;
+        padding: 10px 12px;
+        text-align: left;
+        word-break: break-word;
+    }
+
+    .station-box td:last-child {
+        border-bottom: 0;
+    }
+
+    .station-box td::before {
+        display: block;
+        margin-bottom: 4px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .station-box td:nth-child(1)::before {
+        content: "Device Name";
+    }
+
+    .station-box td:nth-child(2)::before {
+        content: "MAC Address";
+    }
+
+    .station-box td:nth-child(3)::before {
+        content: "IP Address";
+    }
+
+    .station-box td:nth-child(4)::before {
+        content: "Signal (dBm)";
+    }
+
+    .station-box td:nth-child(5)::before {
+        content: "RX Rate (Mbps)";
+    }
+
+    .station-box td:nth-child(6)::before {
+        content: "TX Rate (Mbps)";
+    }
+
+    .station-box td:nth-child(7)::before {
+        content: "Modify";
+    }
+
+    .station-box .iconCell {
+        text-align: left;
+    }
+
+    .station-box .blockBtn {
+        width: auto;
+        background-color: #f5f5f5;
+        color: #d32f2f;
+        border: 1px solid #d32f2f;
+        padding: 8px 16px;
+        border-radius: 4px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .station-box .blockBtn:hover {
+        background-color: #d32f2f;
+        color: white;
+    }
+
+    .station-box .blockBtnIcon {
+        display: none;
+    }
+
+    .station-box .blockBtnText {
+        display: inline;
+    }
+
+    .ezmesh-page {
+        padding: 18px;
+        box-sizing: border-box;
+    }
+
+    .ezmesh-page h1 {
+        font-size: 24px;
+        line-height: 1.25;
+    }
+
+    .ezmesh-page hr {
+        margin: 10px 0 18px;
+    }
+
+    .ezmesh-page .section-title {
+        font-size: 18px;
+        line-height: 1.3;
+        margin-bottom: 12px;
+    }
+
+    .ezmesh-page .toggle-box {
+        padding: 14px;
+        margin-bottom: 14px;
+    }
+
+    .ezmesh-page .toggle-row {
+        gap: 12px;
+    }
+
+    .ezmesh-page .toggle-row span {
+        font-size: 16px;
+        line-height: 1.3;
+    }
+
+    .ezmesh-page .note {
+        font-size: 14px;
+        line-height: 1.45;
+    }
+
+    .ezmesh-page .toggle-explanation {
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .ezmesh-page .switch {
+        width: 52px;
+        height: 28px;
+        min-width: 52px;
+        min-height: 28px;
+        flex: 0 0 auto;
+    }
+
+    .ezmesh-page #startBtn,
+    .ezmesh-page .wps-button {
+        padding: 12px 14px;
+        font-size: 16px;
+        line-height: 1.3;
+    }
+}
+/* -------------------------------------------------------------
+   Wireless device list: one card per radio with interface rows.
+   Scoped under .wdev so the older .wifi-table / button rules
+   (including the mobile width:50% !important) don't apply.
+   ------------------------------------------------------------- */
+#wifi-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.wdev {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+}
+
+.wdev-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.wdev-head-main {
+    min-width: 0;
+}
+
+.wdev-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.wdev-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: #2563eb;
+    background: #eff6ff;
+    border-radius: 8px;
+}
+
+.wdev-title h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #0f172a;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.wdev-band {
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+}
+
+.wdev .wifi-info {
+    margin: 6px 0 0 42px;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.wdev-head-actions,
+.wdev-iface-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+}
+
+/* Buttons - explicit styles so the old teal-text / green / maroon looks don't leak in */
+.wdev .scan-btn,
+.wdev .add-btn,
+.wdev .edit-btn,
+.wdev .delete-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto !important;
+    min-width: 76px;
+    height: 34px;
+    margin: 0;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    border-radius: 6px;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.wdev .scan-btn,
+.wdev .edit-btn {
+    color: #334155;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+}
+
+.wdev .scan-btn:hover,
+.wdev .edit-btn:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+}
+
+.wdev .add-btn {
+    color: #ffffff;
+    background: #2563eb;
+    border: 1px solid #2563eb;
+}
+
+.wdev .add-btn:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+.wdev .delete-btn {
+    color: #b91c1c;
+    background: #ffffff;
+    border: 1px solid #fecaca;
+}
+
+.wdev .delete-btn:hover {
+    color: #ffffff;
+    background: #dc2626;
+    border-color: #dc2626;
+}
+
+/* wireless.css "button:disabled" makes text white-on-white; keep them readable (MLO active) */
+.wdev button:disabled {
+    color: #94a3b8 !important;
+    background: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+    opacity: 1 !important;
+    cursor: not-allowed !important;
+}
+
+.wdev-ifaces {
+    display: flex;
+    flex-direction: column;
+}
+
+.wdev-iface {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 20px;
+    border-bottom: 1px solid #eef2f7;
+}
+
+.wdev-iface:last-child {
+    border-bottom: none;
+}
+
+.wdev-iface:hover {
+    background: #fafbfc;
+}
+
+.wdev-iface-main {
+    min-width: 0;
+}
+
+.wdev-iface-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.wdev .ssid {
+    font-size: 15px;
+    font-weight: 600;
+    color: #0f172a;
+    overflow-wrap: anywhere;
+}
+
+.wdev-mode {
+    padding: 1px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 999px;
+    border: 1px solid transparent;
+}
+
+.wdev-mode.ap  { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
+.wdev-mode.sta { color: #7c3aed; background: #f5f3ff; border-color: #ddd6fe; }
+
+.wdev-iface-meta {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.wdev-meta-label {
+    font-weight: 600;
+}
+
+.wdev .bssid {
+    font-family: var(--font-mono, monospace);
+    color: #475569;
+}
+
+.wdev-empty {
+    padding: 14px 20px;
+    font-size: 13px;
+    color: #94a3b8;
+}
+
+@media (max-width: 1000px) {
+    .wdev-head,
+    .wdev-iface {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px 16px;
+    }
+
+    .wdev .wifi-info {
+        margin-left: 0;
+    }
+
+    .wdev-head-actions,
+    .wdev-iface-actions {
+        width: 100%;
+    }
+
+    .wdev-head-actions button,
+    .wdev-iface-actions button {
+        flex: 1 1 0;
+    }
+}
+
+/* -------------------------------------------------------------
+   Associated Stations: 2G / 5G client cards (same .wdev card as
+   the radio list) with one row per client.
+   ------------------------------------------------------------- */
+.sta-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.sta-card .wdev-title h3 {
+    font-size: 16px;
+}
+
+.sta-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 24px;
+    padding: 14px 20px;
+    border-bottom: 1px solid #eef2f7;
+}
+
+.sta-row:last-child {
+    border-bottom: none;
+}
+
+.sta-row:hover {
+    background: #fafbfc;
+}
+
+.sta-main {
+    min-width: 0;
+}
+
+.sta-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #0f172a;
+    overflow-wrap: anywhere;
+}
+
+.sta-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.sta-meta-label {
+    font-weight: 600;
+}
+
+.sta-meta .mono,
+.sta-signal-value,
+.sta-rates {
+    font-family: var(--font-mono, monospace);
+}
+
+.sta-meta .mono {
+    color: #475569;
+}
+
+.sta-stats {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    min-width: 170px;
+}
+
+.sta-signal {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sta-signal-value {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.sta-rates {
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+/* 4-bar meter (same look as the Cellular page) */
+.sta-signal .cell-signal-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 16px;
+}
+
+.sta-signal .cell-signal-bars span {
+    width: 4px;
+    border-radius: 2px;
+    background: #e2e8f0;
+}
+
+.sta-signal .cell-signal-bars span:nth-child(1) { height: 25%; }
+.sta-signal .cell-signal-bars span:nth-child(2) { height: 50%; }
+.sta-signal .cell-signal-bars span:nth-child(3) { height: 75%; }
+.sta-signal .cell-signal-bars span:nth-child(4) { height: 100%; }
+
+.sta-signal.excellent .cell-signal-bars span.on { background: #16a34a; }
+.sta-signal.good      .cell-signal-bars span.on { background: #2563eb; }
+.sta-signal.fair      .cell-signal-bars span.on { background: #d97706; }
+.sta-signal.poor      .cell-signal-bars span.on { background: #dc2626; }
+
+/* Block button: red outline with icon + text (overrides the icon-only
+   desktop square and the older mobile table styles) */
+.sta-row .sta-block {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: auto;
+    min-width: 84px;
+    height: 34px;
+    margin: 0;
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #b91c1c;
+    background: #ffffff;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.sta-row .sta-block:hover {
+    color: #ffffff;
+    background: #dc2626;
+    border-color: #dc2626;
+}
+
+.sta-row .sta-block .blockBtnIcon {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+}
+
+.sta-row .sta-block:hover .blockBtnIcon {
+    filter: brightness(0) invert(1);
+}
+
+.sta-row .sta-block .blockBtnText {
+    display: inline;
+}
+
+@media (max-width: 1000px) {
+    .sta-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px 16px;
+        padding: 14px 16px;
+    }
+
+    .sta-stats {
+        min-width: 0;
+    }
+
+    .sta-actions {
+        grid-column: 1 / -1;
+    }
+
+    .sta-row .sta-block {
+        width: 100%;
+    }
+}
+
+/* -------------------------------------------------------------
+   EZMesh page: Mode Selection and WPS Pairing as .wdev cards,
+   Controller / Agent as selectable tiles with a switch each.
+   ------------------------------------------------------------- */
+.ezmesh-page .mesh-card + .mesh-card {
+    margin-top: 16px;
+}
+
+.mesh-status {
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.mesh-status:empty { display: none; }
+.mesh-status.running { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
+.mesh-status.stopped { color: #64748b; background: #f1f5f9; border-color: #e2e8f0; }
+
+.mesh-body {
+    padding: 18px 20px 20px;
+}
+
+.mesh-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.mesh-option {
+    display: block;
+    margin: 0;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mesh-option:hover {
+    border-color: #cbd5e1;
+}
+
+.mesh-option.selected {
+    background: #eff6ff;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.mesh-option.locked {
+    cursor: not-allowed;
+}
+
+.mesh-option-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.mesh-option-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    color: #475569;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.mesh-option.selected .mesh-option-icon {
+    color: #2563eb;
+    border-color: #bfdbfe;
+}
+
+.ezmesh-page .mesh-option-title {
+    flex: 1 1 auto;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.ezmesh-page .mesh-option .toggle-explanation {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #64748b;
+}
+
+/* Fixed-size switch (the shared .switch is sized in vw) */
+.ezmesh-page .mesh-option .switch {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 24px;
+    min-width: 44px;
+    min-height: 24px;
+}
+
+.ezmesh-page .mesh-option .slider {
+    background-color: #cbd5e1;
+    border-radius: 24px;
+}
+
+.ezmesh-page .mesh-option .slider:before {
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    bottom: 3px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+}
+
+.ezmesh-page .mesh-option input:checked + .slider {
+    background-color: #2563eb;
+}
+
+.ezmesh-page .mesh-option input:checked + .slider:before {
+    transform: translateX(20px);
+}
+
+.ezmesh-page .mesh-option input:disabled + .slider {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Start / Disable EZMesh */
+.ezmesh-page .mesh-card #startBtn {
+    width: 100%;
+    height: 42px;
+    padding: 0 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    background: #94a3b8;
+    border: none;
+    border-radius: 8px;
+    cursor: not-allowed;
+}
+
+.ezmesh-page .mesh-card #startBtn.active {
+    background: #2563eb;
+    cursor: pointer;
+}
+
+.ezmesh-page .mesh-card #startBtn.active:hover {
+    background: #1d4ed8;
+}
+
+.ezmesh-page .mesh-card #startBtn.active.danger {
+    background: #dc2626;
+}
+
+.ezmesh-page .mesh-card #startBtn.active.danger:hover {
+    background: #b91c1c;
+}
+
+/* WPS Pairing */
+.ezmesh-page .mesh-note {
+    margin: 0 0 16px;
+    padding: 12px 14px 12px 40px;
+    position: relative;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #1e3a8a;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+}
+
+.ezmesh-page .mesh-note::before {
+    content: "i";
+    position: absolute;
+    left: 14px;
+    top: 13px;
+    width: 16px;
+    height: 16px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+    color: #ffffff;
+    background: #2563eb;
+    border-radius: 50%;
+}
+
+.ezmesh-page .mesh-card .wps-button {
+    width: auto;
+    min-width: 180px;
+    height: 42px;
+    margin: 0;
+    padding: 0 20px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    background: #2563eb;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.ezmesh-page .mesh-card .wps-button:hover {
+    background: #1d4ed8;
+}
+
+@media (max-width: 1000px) {
+    .mesh-body {
+        padding: 14px 16px 16px;
+    }
+
+    .ezmesh-page .mesh-card .wps-button {
+        width: 100%;
+    }
+}
+
+/* Page / card descriptions under the Wireless, Associated Stations and
+   EZMesh titles */
+.wireless-header + .description {
+    margin: 6px 0 0;
+}
+
+.box > .header-container {
+    align-items: center;
+    gap: 16px;
+}
+
+.box > .header-container .header-text h1 {
+    margin: 0;
+}
+
+.box > .header-container .header-text .description {
+    margin: 6px 0 0;
+}
+
+.box > .header-container .deny-list-btn {
+    margin-top: 0;
+}
+
+.ezmesh-page h1 + .description {
+    margin: 6px 0 0;
+}
+
+/* The old table-layout rules add "BSSID : " via .bssid::before, size it in
+   vw and (on mobile) give it padding/divider. The radio cards print their
+   own translated "BSSID" label, so neutralise those inside .wdev. */
+.wdev .bssid::before {
+    content: none;
+}
+
+.wdev .bssid {
+    display: inline;
+    padding: 0;
+    font-size: 12px;
+    border: none;
+}
+
+/* Associated Stations: IP / MAC as small tags under the device name */
+.sta-meta {
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.sta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding: 0 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+}
+
+.sta-chip-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+
+.sta-chip .mono {
+    font-size: 12px;
+    color: #334155;
+}
+
+/* "Advanced Configurations" switch in the Wi-Fi edit modal: fixed 44x24
+   with a round knob (the shared .switch is sized in vw and its knob is
+   half the track width, so it turned into a stretched oval). Same look as
+   the EZMesh / Backup / Eco / AP Isolation switches. */
+.WifiAdvToggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 8px;
+}
+
+.WifiAdvToggle .switch {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 24px;
+    min-width: 44px;
+    min-height: 24px;
+    margin: 0;
+}
+
+.WifiAdvToggle .slider {
+    background-color: #cbd5e1;
+    border-radius: 24px;
+}
+
+.WifiAdvToggle .slider:before {
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    bottom: 3px;
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+}
+
+.WifiAdvToggle input:checked + .slider {
+    background-color: #2563eb;
+}
+
+.WifiAdvToggle input:checked + .slider:before {
+    transform: translateX(20px);
+}
+
+.WifiAdvToggle .toggle-label {
+    font-size: 14px;
+    color: #0f172a;
+}
+
+/* Wi-Fi edit modal: Reset now sits in the button row (it used to be
+   position:absolute at the bottom-right, so it floated beside Save/Close).
+   Pushed to the right, same size as Save / Close, white outline. */
+#editModal .modal-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+#editModal .modal-action-row button {
+    margin-top: 0;
+}
+
+#editModal .modal-content .modal-reset-btn {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 150px;
+    height: 40px;
+    margin: 0 0 0 auto;
+    padding: 0 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-shadow: none;
+}
+
+#editModal .modal-content .modal-reset-btn:hover {
+    color: #0f172a;
+    background: #f8fafc;
+    border-color: #94a3b8;
+}
+
+@media (max-width: 1000px) {
+    /* phones: Save / Close on one line, Reset full width underneath */
+    #editModal .modal-content .modal-reset-btn {
+        width: 100%;
+        margin: 0;
+    }
+}

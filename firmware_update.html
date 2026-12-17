@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Firmware Update</title>
+    <link rel="stylesheet" href="css/system.css">
+    <style>
+        /* OTA firmware update card */
+        #otaBox .ota-current {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        #otaBox .ota-version-badge {
+            display: inline-block;
+            padding: 2px 10px;
+            font-family: var(--font-mono, monospace);
+            font-size: 12px;
+            font-weight: 600;
+            color: #1e293b;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 999px;
+        }
+
+        #otaBox .ota-action-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        #otaBox .ota-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 6px;
+            border: 1px solid transparent;
+        }
+
+        #otaBox .ota-status:empty { display: none; }
+        #otaBox .ota-status::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            flex: 0 0 auto;
+        }
+
+        #otaBox .ota-status[data-state="info"]      { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+        #otaBox .ota-status[data-state="success"]   { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
+        #otaBox .ota-status[data-state="available"] { color: #b45309; background: #fffbeb; border-color: #fde68a; }
+        #otaBox .ota-status[data-state="error"]     { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+
+        #otaBox .ota-update-card {
+            margin-top: 20px;
+            padding: 18px 20px;
+            max-width: 560px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #2563eb;
+            border-radius: 8px;
+        }
+
+        #otaBox .ota-update-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        #otaBox .ota-update-head .ota-version-badge {
+            color: #ffffff;
+            background: #2563eb;
+            border-color: #2563eb;
+        }
+
+        #otaBox .ota-section-label {
+            margin: 0 0 4px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+
+        #otaBox .ota-changelog {
+            margin: 0 0 14px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #334155;
+            white-space: pre-line;
+        }
+
+        #otaBox .ota-meta {
+            display: flex;
+            gap: 6px;
+            margin: 0 0 16px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        #otaBox .ota-meta strong {
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        #otaBox .ota-progress {
+            margin-top: 20px;
+            max-width: 560px;
+        }
+
+        #otaBox .ota-progress-head {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        #otaBox .ota-progress-head #otaProgressPercent {
+            font-family: var(--font-mono, monospace);
+            font-weight: 600;
+        }
+
+        .progress-bar-outer {
+            width: 100%;
+            height: 8px;
+            overflow: hidden;
+            background: #e2e8f0;
+            border-radius: 999px;
+        }
+
+        .progress-bar-inner {
+            width: 0%;
+            height: 100%;
+            background: #2563eb;
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        #otaConfirmPopup .popup-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="box" id="otaBox">
+        <h1 data-i18n="firmware.ota_title">Firmware Update</h1>
+        <p class="ota-current"><span data-i18n="firmware.ota_current_colon">Current version: </span><span class="ota-version-badge" id="otaCurrentVersion">-</span></p>
+        <hr>
+        <div class="ota-action-row">
+            <button id="otaCheckButton" class="btn-save" onclick="checkForUpdates()" data-i18n="firmware.ota_check_button">Check for Updates</button>
+            <p class="ota-status" id="otaStatusMessage" role="status" aria-live="polite"></p>
+        </div>
+
+        <div id="otaAvailableBox" class="ota-update-card hidden">
+            <div class="ota-update-head">
+                <span data-i18n="firmware.ota_latest_colon">Latest version: </span>
+                <span class="ota-version-badge" id="otaLatestVersion"></span>
+            </div>
+            <p class="ota-changelog" id="otaChangelog"></p>
+            <p class="ota-meta"><span data-i18n="firmware.ota_size_colon">Size: </span><strong id="otaSize"></strong></p>
+            <button id="otaDownloadButton" class="btn-save" onclick="downloadAndInstall()" data-i18n="firmware.ota_download_install">Download &amp; Install</button>
+        </div>
+
+        <div id="otaProgressBox" class="ota-progress hidden">
+            <div class="ota-progress-head">
+                <span id="otaProgressLabel"></span>
+                <span id="otaProgressPercent"></span>
+            </div>
+            <div class="progress-bar-outer"><div class="progress-bar-inner" id="otaProgressBar"></div></div>
+        </div>
+
+        <div id="otaConfirmPopup" class="popup hidden">
+            <div class="popup-content">
+                <h3 data-i18n="firmware.ota_confirm_title">Install Update</h3>
+                <p data-i18n="firmware.ota_confirm_desc">The device will reboot to apply this update. Do not power off during this process.</p>
+                <div class="popup-actions">
+                    <button class="btn-save" onclick="confirmOtaInstall()" data-i18n="firmware.ota_install_button">Install</button>
+                    <button class="btn-cancel-modal" onclick="closeOtaConfirmPopup()" data-i18n="common.cancel">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Manual upload: fallback when the OTA server is unreachable or a specific build is needed -->
+    <div class="box" id="manualFirmwareBox">
+        <h1 data-i18n="firmware.manual_title">Manual Firmware Update</h1>
+        <p class="description" data-i18n="firmware.manual_fallback_desc">Upload a sysupgrade image manually if the automatic update is unavailable.</p>
+        <hr>
+        <label class="br-file" for="fwFile">
+            <input type="file" id="fwFile" accept=".bin" onchange="showFirmwareFileName(this)">
+            <span class="br-file-icon" aria-hidden="true">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </span>
+            <span class="br-file-text">
+                <span class="br-file-title" data-i18n="firmware.choose_file">Choose a firmware image</span>
+                <span class="br-file-name" id="fwFileName" data-i18n="firmware.file_hint">.bin sysupgrade image for this router</span>
+            </span>
+        </label>
+        <button class="btn-save br-action" onclick="uploadFirmware()" data-i18n="common.upload">Upload</button>
+        <div id="popup" class="popup hidden">
+            <div class="popup-content br-popup">
+                <h3 data-i18n="firmware.upload_title">Firmware Upload</h3>
+                <p class="br-popup-desc" data-i18n="firmware.check_hash_desc">Please check hash of firmware.</p>
+                <div class="br-hash">
+                    <span class="br-hash-label" data-i18n="firmware.validation_colon">Validation: </span>
+                    <span class="br-hash-value" id="status"></span>
+                </div>
+                <div class="br-hash">
+                    <span class="br-hash-label" data-i18n="restore.md5_colon">MD5: </span>
+                    <span class="br-hash-value" id="md5sum"></span>
+                </div>
+                <div class="br-hash">
+                    <span class="br-hash-label" data-i18n="restore.sha256_colon">SHA256: </span>
+                    <span class="br-hash-value" id="sha256sum"></span>
+                </div>
+                <div class="br-popup-actions">
+                    <button class="btn-save" onclick="confirmUpgrade()" data-i18n="firmware.upgrade_button">Upgrade</button>
+                    <button class="btn-cancel-modal" onclick="closePopup()" data-i18n="common.cancel">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shared by OTA install and manual upload; kept outside both cards so it
+         is never inside a hidden container -->
+    <div id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div id="loading-text">Compex</div>
+    </div>
+
+    <!-- BLE app update - hidden (no longer offered); remove "hidden" to bring it back -->
+    <div class="box hidden" id="bleBox">
+        <h1 data-i18n="firmware.ble_update_title">Update BLE App</h1>
+        <p class="description" data-i18n="firmware.ble_update_desc">Update the BLE application firmware.</p>
+        <hr>
+        <input type="file" id="bleFile" accept=".bin">
+        <br>
+        <br>
+        <button onclick="uploadBle()" data-i18n="common.upload">Upload</button>
+        <div id="blePopup" class="popup hidden">
+            <div class="popup-content">
+                <h3 data-i18n="firmware.ble_upload_title">BLE Firmware Upload</h3>
+                <p data-i18n="firmware.check_hash_desc">Please check hash of firmware.</p>
+                <hr>
+                <p><strong data-i18n="firmware.validation_colon">Validation: </strong><span id="bleStatus"></span></p>
+                <p><strong data-i18n="restore.md5_colon">MD5: </strong><span id="bleMd5sum"></span></p>
+                <p><strong data-i18n="restore.sha256_colon">SHA256: </strong><span id="bleSha256sum"></span></p>
+                <button onclick="confirmBleUpgrade()" data-i18n="firmware.upgrade_button">Upgrade</button>
+                <button onclick="closeBlePopup()" data-i18n="common.cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,21 @@
+#!/bin/sh /etc/rc.common
+# /etc/init.d/ota-setup
+#
+# Seeds /etc/config/ota with defaults on first boot, same idiom as the
+# existing acktimeout init script. Deliberately does NOT touch cron -
+# scheduled/automatic checking is out of scope for now. clourney-ota
+# check/download/install/status are already complete, standalone
+# commands, so wiring a cron entry later (a single added line calling
+# "clourney-ota check") needs no further changes here.
+
+START=95
+
+start() {
+    if [ ! -f /etc/config/ota ]; then
+        cat <<EOF > /etc/config/ota
+config ota 'main'
+	option url 'https://raw.githubusercontent.com/compex-systems/Airion/AI862'
+	option enabled '1'
+EOF
+    fi
+}

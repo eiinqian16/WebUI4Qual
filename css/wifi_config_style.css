@@ -1,0 +1,1040 @@
+/* ==========================================================================
+   Airion Network & DHCP Configuration Styles
+   Enterprise Dashboard Standard
+   ========================================================================== */
+
+.interface {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05);
+}
+
+.interface h1, .interface h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 16px 0;
+    letter-spacing: -0.01em;
+}
+
+.curIP {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+}
+
+.curIP p {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+.curIP strong {
+    min-width: 140px;
+    color: #475569;
+    font-weight: 600;
+}
+
+.curIP span {
+    color: #0f172a;
+    font-family: var(--font-mono, monospace);
+    font-weight: 500;
+}
+
+.dhcp {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-top: 24px;
+    box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05);
+}
+
+.dhcp label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 6px;
+    display: inline-block;
+}
+
+.dhcpForm, .wanForm, form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 480px;
+    margin-top: 16px;
+}
+
+.form-group, #dhcpConfig div, #ipConfig div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+#dhcpConfig label, #ipConfig label, .wanForm label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 4px;
+}
+
+#dhcpConfig input[type="text"],
+#dhcpConfig input[type="number"],
+#ipConfig input[type="text"],
+.wanForm input[type="text"],
+.wanForm select,
+form input[type="text"],
+form input[type="password"] {
+    width: 100%;
+    height: 40px;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-family: var(--font-sans, sans-serif);
+    color: #0f172a;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#dhcpConfig input:focus,
+#ipConfig input:focus,
+.wanForm input:focus,
+.wanForm select:focus,
+form input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+:where(#main-content) button {
+    font-family: var(--font-sans, sans-serif);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 0 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: #2563eb;
+    border: 1px solid #2563eb;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.05s ease;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+:where(#main-content) button:hover {
+    background-color: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+:where(#main-content) button:active {
+    transform: scale(0.98);
+}
+
+#result {
+    font-size: 14px;
+    font-weight: 500;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 6px;
+}
+
+#result:not(:empty) {
+    background-color: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+}
+
+/* Cellular Modem Tabs & Panes */
+.modem-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 8px;
+}
+
+.modem-tab {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.modem-tab:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.modem-tab.active {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+}
+
+.modem-pane {
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(2px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* LAN / WAN / DHCP configuration: compact text boxes and dropdowns */
+#lanIP form,
+#wanIP form,
+#wanIP .wanForm,
+#curDhcp #dhcpConfig {
+    max-width: 280px;
+    gap: 4px;
+    margin-top: 12px;
+}
+
+#lanIP label,
+#wanIP label,
+#curDhcp #dhcpConfig label {
+    margin: 8px 0 0 0;
+}
+
+#lanIP input[type="text"],
+#wanIP input[type="text"],
+#wanIP select,
+#curDhcp #dhcpConfig input[type="text"],
+#curDhcp #dhcpConfig input[type="number"] {
+    width: 100%;
+    max-width: 280px;
+    height: 34px;
+    padding: 6px 10px;
+}
+
+/* Lease time box with its "hours" suffix on the same line */
+#curDhcp #dhcpConfig .input-suffix-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#curDhcp #dhcpConfig .input-suffix-row input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+#curDhcp #dhcpConfig .input-suffix-row span {
+    flex: 0 0 auto;
+    font-size: 13px;
+    color: #475569;
+}
+
+#curDhcp #dhcpSave {
+    margin-top: 16px;
+}
+
+#lanIP .form-actions {
+    margin-top: 12px;
+    /* "#ipConfig div" makes this a flex column, which stretched Save to the
+       full form width; keep it at the shared btn-save width like WAN Save */
+    align-items: flex-start;
+}
+
+#wanIP > button {
+    margin-top: 16px;
+}
+
+/* -------------------------------------------------------------
+   Sliding toggle switches - DHCP server toggle and Cellular
+   "Auto Configure". The .switch/.slider styles only lived in
+   wireless.css, so on these pages the markup fell back to the
+   global advanced_v1.css checkbox. Colours match the Wi-Fi /
+   EZMesh switches.
+   ------------------------------------------------------------- */
+.dhcpToggle,
+.autoToggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.dhcpToggle .switch,
+.autoToggle .switch {
+    position: relative;
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 48px;
+    height: 26px;
+    margin: 0;
+}
+
+.dhcpToggle .switch input[type="checkbox"],
+.autoToggle .switch input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    margin: 0;
+    border: 0;
+}
+
+.dhcpToggle .switch input[type="checkbox"]::after,
+.autoToggle .switch input[type="checkbox"]::after {
+    content: none;
+}
+
+.dhcpToggle .slider,
+.autoToggle .slider {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    background-color: #cbd5e1;
+    border-radius: 26px;
+    transition: background-color 0.2s ease;
+}
+
+.dhcpToggle .slider::before,
+.autoToggle .slider::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 20px;
+    height: 20px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+    transition: transform 0.2s ease;
+}
+
+.dhcpToggle input:checked + .slider,
+.autoToggle input:checked + .slider {
+    background-color: #4caf50;
+}
+
+.dhcpToggle input:checked + .slider::before,
+.autoToggle input:checked + .slider::before {
+    transform: translateX(22px);
+}
+
+.dhcpToggle input:focus-visible + .slider,
+.autoToggle input:focus-visible + .slider {
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35);
+}
+
+.dhcpToggle input:disabled + .slider,
+.autoToggle input:disabled + .slider {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.dhcpToggle .toggle-label,
+.autoToggle .toggle-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+/* -------------------------------------------------------------
+   Cellular page - Status and Auto Configure readouts as grouped
+   label/value cards, signal ratings as coloured pills, and the
+   manual configuration form laid out like the LAN/WAN forms.
+   ------------------------------------------------------------- */
+/* Readout panel: summary header + wrapping tiles */
+.cell-panel {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 4px;
+    background: #ffffff;
+}
+
+.cell-hero {
+    padding: 16px 20px;
+    background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.cell-hero-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.cell-hero-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+}
+
+.cell-rat-pill {
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+}
+
+.cell-hero-sub {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.cell-hero-sub .mono,
+.cell-tile.mono .cell-tile-value {
+    font-family: var(--font-mono, monospace);
+}
+
+.cell-hero-sub .mono {
+    color: #334155;
+}
+
+.cell-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 12px;
+    padding: 16px 20px;
+}
+
+.cell-tile {
+    min-width: 0;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border: 1px solid #eef2f7;
+    border-radius: 8px;
+}
+
+.cell-tile-label {
+    margin-bottom: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #64748b;
+}
+
+.cell-tile-value {
+    font-size: 15px;
+    font-weight: 600;
+    color: #0f172a;
+    overflow-wrap: anywhere;
+}
+
+/* Signal tiles: reading + 4-bar meter, rating pill underneath */
+.cell-signal-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.cell-signal-value {
+    font-size: 17px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.cell-signal-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 18px;
+}
+
+.cell-signal-bars span {
+    width: 5px;
+    border-radius: 2px;
+    background: #e2e8f0;
+}
+
+.cell-signal-bars span:nth-child(1) { height: 25%; }
+.cell-signal-bars span:nth-child(2) { height: 50%; }
+.cell-signal-bars span:nth-child(3) { height: 75%; }
+.cell-signal-bars span:nth-child(4) { height: 100%; }
+
+.cell-signal.excellent .cell-signal-bars span.on { background: #16a34a; }
+.cell-signal.good      .cell-signal-bars span.on { background: #2563eb; }
+.cell-signal.fair      .cell-signal-bars span.on { background: #d97706; }
+.cell-signal.poor      .cell-signal-bars span.on { background: #dc2626; }
+
+.cell-signal .signal-badge {
+    margin-left: 0;
+}
+
+.cell-empty {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.signal-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    vertical-align: middle;
+}
+
+.signal-badge.excellent { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
+.signal-badge.good      { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+.signal-badge.fair      { color: #b45309; background: #fffbeb; border-color: #fde68a; }
+.signal-badge.poor      { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+.signal-badge.unknown   { color: #64748b; background: #f1f5f9; border-color: #e2e8f0; }
+
+/* Manual configuration form */
+#cellularConfig .cell-form {
+    max-width: 280px;
+    gap: 0;
+    margin-top: 8px;
+}
+
+#cellularConfig .cell-field {
+    margin-bottom: 12px;
+}
+
+#cellularConfig .cell-field label {
+    display: block;
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+
+#cellularConfig .cell-field select,
+#cellularConfig .cell-field input[type="text"],
+#cellularConfig .cell-field input[type="password"] {
+    width: 100%;
+    height: 34px;
+    padding: 6px 10px;
+    font-size: 14px;
+    color: #0f172a;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+#cellularConfig .cell-field select:focus,
+#cellularConfig .cell-field input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+#cellularConfig .btn-save {
+    margin-top: 4px;
+}
+
+#cellularConfig .cellForm > p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* -------------------------------------------------------------
+   Cellular Band Configuration: current band header, toggle chips,
+   section headings and action buttons.
+   ------------------------------------------------------------- */
+.band-current {
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.band-current-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.band-current-label {
+    margin-right: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #64748b;
+}
+
+.band-chip-current {
+    padding: 3px 12px;
+    font-family: var(--font-mono, monospace);
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+    background: #2563eb;
+    border-radius: 999px;
+}
+
+.band-current-none {
+    font-size: 14px;
+    color: #64748b;
+}
+
+.band-current .band-restriction-note {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.band-section {
+    margin-bottom: 18px;
+}
+
+.band-section-title {
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    border-bottom: 1px solid #eef2f7;
+}
+
+.band-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Toggle chip: hidden checkbox + styled label text */
+.band-pill {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+    user-select: none;
+    margin: 0;
+}
+
+.band-pill input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    margin: 0;
+    border: 0;
+    pointer-events: none;
+}
+
+.band-pill input[type="checkbox"]::after {
+    content: none;
+}
+
+.band-pill-text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 52px;
+    height: 32px;
+    padding: 0 12px;
+    font-family: var(--font-mono, monospace);
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-sizing: border-box;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.band-pill:hover .band-pill-text {
+    border-color: #94a3b8;
+}
+
+.band-pill input:checked + .band-pill-text {
+    color: #ffffff;
+    background: #2563eb;
+    border-color: #2563eb;
+}
+
+.band-pill input:focus-visible + .band-pill-text {
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
+}
+
+/* Band the modem is currently using */
+.band-pill.in-use .band-pill-text::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background: #16a34a;
+    box-shadow: 0 0 0 2px #ffffff;
+}
+
+.band-legend {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: -6px 0 16px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.band-legend-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #16a34a;
+}
+
+.band-action-container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.band-action-container .band-secondary-action {
+    height: 40px;
+    padding: 0 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.band-action-container .band-secondary-action:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+}
+
+/* -------------------------------------------------------------
+   LAN / WAN configuration: "Current Settings" panel (reuses the
+   cell-panel / cell-tile styles above) and "Change Settings" form.
+   ------------------------------------------------------------- */
+.net-section-label {
+    margin: 22px 0 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #64748b;
+}
+
+#lanIP hr + .net-section-label,
+#wanIP hr + .net-section-label {
+    margin-top: 0;
+}
+
+#lanIP .cfg-field,
+#wanIP .cfg-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0 0 12px;
+}
+
+#lanIP .cfg-field label,
+#wanIP .cfg-field label {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+
+#wanIP .wanForm,
+#lanIP form,
+#wanIP form {
+    margin-top: 0;
+}
+
+#wanIP > .btn-save {
+    margin-top: 4px;
+}
+
+/* -------------------------------------------------------------
+   DHCP configuration: same Current Settings / Change Settings
+   layout as LAN/WAN. Pool start and end sit side by side.
+   ------------------------------------------------------------- */
+#curDhcp hr + .net-section-label {
+    margin-top: 0;
+}
+
+#curDhcp .dhcpToggle {
+    margin: 0 0 14px;
+}
+
+#curDhcp #dhcpConfig {
+    max-width: 420px;
+    gap: 0;
+    margin-top: 0;
+}
+
+#curDhcp #dhcpConfig .cfg-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0 0 12px;
+}
+
+#curDhcp #dhcpConfig .cfg-field label {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+
+/* "#dhcpConfig div" stacks every div vertically - keep the pool on one row */
+#curDhcp #dhcpConfig .pool-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+#curDhcp #dhcpConfig .pool-row input {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+#curDhcp #dhcpConfig .pool-sep {
+    flex: 0 0 auto;
+    color: #64748b;
+}
+
+#curDhcp #dhcpConfig .input-suffix-row {
+    max-width: 200px;
+}
+
+#curDhcp .cell-tile .mono {
+    font-family: var(--font-mono, monospace);
+}
+
+/* LAN / WAN Current Settings: every tile the same size -
+   fixed column width, equal row height, values kept on one line
+   (full value in the tooltip if it is cut off). */
+#lanIP .cell-tiles,
+#wanIP .cell-tiles{
+    grid-template-columns: repeat(auto-fill, 200px);
+    grid-auto-rows: 64px;
+}
+
+#lanIP .cell-tile,
+#wanIP .cell-tile{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 64px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+#lanIP .cell-tile-value,
+#wanIP .cell-tile-value{
+    line-height: 22px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
+}
+
+#lanIP .cell-tile-value .link-badge,
+#wanIP .cell-tile-value .link-badge{
+    display: inline-block;
+    line-height: 18px;
+}
+
+@media (max-width: 600px) {
+    #lanIP .cell-tiles,
+    #wanIP .cell-tiles{
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+}
+
+/* LAN / WAN tiles: taller so the Link Status badge (padding + border) is
+   not clipped at the bottom */
+#lanIP .cell-tiles,
+#wanIP .cell-tiles {
+    grid-auto-rows: 76px;
+}
+
+#lanIP .cell-tile,
+#wanIP .cell-tile {
+    height: 76px;
+}
+
+#lanIP .cell-tile-value,
+#wanIP .cell-tile-value {
+    line-height: 26px;
+    min-height: 26px;
+}
+
+/* IP address tile (IPv4 + IPv6): own row under the fixed-size tiles, sized
+   to the longest address, never truncated (IPv6 is too long for 200px) */
+#lanIP .cell-tile.cell-tile-wide,
+#wanIP .cell-tile.cell-tile-wide {
+    grid-column: 1 / -1;
+    grid-row: span 1;
+    /* own row, but the box only as wide as the longest address */
+    justify-self: start;
+    width: max-content;
+    max-width: 100%;
+    height: auto;
+    min-height: 76px;
+    overflow: visible;
+}
+
+#lanIP .cell-tile-wide .cell-tile-value,
+#wanIP .cell-tile-wide .cell-tile-value {
+    white-space: normal;
+    overflow: visible;
+}
+
+.cell-tile-wide .net-addr {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.cell-tile-wide .net-addr + .net-addr {
+    margin-top: 2px;
+}
+
+.cell-tile-wide .net-addr-tag {
+    flex: 0 0 auto;
+    min-width: 34px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: #e2e8f0;
+    color: #475569;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
+
+.cell-tile-wide .net-addr-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.cell-tile-wide .net-addr-prefix {
+    margin-left: 1px;
+    font-weight: 500;
+    color: #94a3b8;
+}
+
+/* let the wide IPv6 row grow when there are several addresses */
+#lanIP .cell-tiles,
+#wanIP .cell-tiles {
+    grid-auto-rows: minmax(76px, auto);
+}
+
+/* Cellular Band Configuration: hidden advanced section. Title and
+   description stay aligned like every other card; a "Show" switch (same
+   style as Auto Configure) on the right reveals the band settings. */
+.band-disclosure-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.band-disclosure-text {
+    min-width: 0;
+}
+
+.autoToggle.band-disclosure-switch {
+    flex: 0 0 auto;
+    margin: 0;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.band-disclosure-switch .toggle-label {
+    font-size: 13px;
+    color: #64748b;
+}
+
+/* Amber warning alert shown at the top of the band settings */
+.band-disclosure-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #f59e0b;
+    border-radius: 8px;
+    background: #fffbeb;
+    color: #92400e;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.band-disclosure-note-icon {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: #d97706;
+}
+
+/* Informational counterpart of .band-disclosure-note (e.g. NSA anchor is automatic) */
+.band-info-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.band-info-note-icon {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: #2563eb;
+}
+
+#bandDisclosureBody[hidden] {
+    display: none !important;
+}
+
+/* WAN Configuration: hint under "None (use as LAN port)" */
+#wanIP .wan-none-hint {
+    margin: 0 0 12px;
+    max-width: 420px;
+    font-size: 13px;
+    color: #64748b;
+}

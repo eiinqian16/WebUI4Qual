@@ -1,0 +1,340 @@
+#!/bin/sh
+# /usr/sbin/clourney-ota
+#
+# Unified OTA command: check / download / install / status. Both ota.cgi
+# and (later, not wired up yet - see "out of scope" note below) cron call
+# this same script, so there is exactly one place the actual OTA logic
+# lives.
+#
+# Security model:
+#   - latest.json is never trusted until usign verifies latest.json.sig
+#     against one of the public keys in /etc/keys/*.pub. Nothing derived
+#     from the manifest (version, url, sha256, ...) is used before that
+#     verification succeeds.
+#   - The firmware url must live under the same configured base URL as
+#     the manifest itself - a validly-signed manifest still can't point
+#     the download somewhere outside that scope.
+#   - Only one OTA operation (check/download/install) runs at a time,
+#     enforced by an flock'd lock file - a second concurrent request is
+#     rejected outright, not queued.
+#
+# NOT YET VERIFIED on real hardware: jshn.sh availability/behavior, usign
+# presence, and whether uclient-fetch here needs any extra TLS flags for
+# your ca-bundle setup. Confirm with `which usign jshn.sh uclient-fetch`
+# and a real `clourney-ota check` run before relying on this.
+
+OTA_DIR="/tmp/ota"
+STATE_FILE="$OTA_DIR/state"
+LOCK_FILE="$OTA_DIR/lock"
+MANIFEST_FILE="$OTA_DIR/latest.json"
+SIG_FILE="$OTA_DIR/latest.json.sig"
+DOWNLOAD_TMP="$OTA_DIR/fw.bin.partial"
+DOWNLOAD_FINAL="$OTA_DIR/fw.bin"
+KEYS_DIR="/etc/keys"
+LOCAL_VERSION_FILE="/etc/clourney_version"
+LOCAL_MODEL_FILE="/www/webUI/ov/model"
+UPGRADE_SCRIPT="/www/webUI/cgi-bin/upgrade_fw.sh"
+MIN_FREE_MARGIN_KB=8192
+
+mkdir -p "$OTA_DIR"
+
+log() {
+    logger -t clourney-ota "$1"
+}
+
+write_state() {
+    # Writes to the state file AND stdout - ota.cgi treats whatever a
+    # subcommand prints on stdout as the HTTP response body, so every
+    # write_state call doubles as the CGI response, not just the cache.
+    tee "$STATE_FILE"
+}
+
+# acquire_lock -> 0 if this process now holds the lock, 1 if busy.
+acquire_lock() {
+    exec 9>"$LOCK_FILE"
+    flock -n 9
+}
+
+clock_sane() {
+    YEAR=$(date +%Y)
+    [ "$YEAR" -ge 2026 ] 2>/dev/null
+}
+
+# semver_cmp A B -> echoes 1 if A>B, 0 if A==B, -1 if A<B. Expects strict
+# X.Y.Z (already validated by the caller against the ^[0-9]+\.[0-9]+\.[0-9]+$
+# regex before this is ever called).
+semver_cmp() {
+    A1=$(echo "$1" | cut -d. -f1); A2=$(echo "$1" | cut -d. -f2); A3=$(echo "$1" | cut -d. -f3)
+    B1=$(echo "$2" | cut -d. -f1); B2=$(echo "$2" | cut -d. -f2); B3=$(echo "$2" | cut -d. -f3)
+
+    if [ "$A1" -gt "$B1" ]; then echo 1; return; fi
+    if [ "$A1" -lt "$B1" ]; then echo -1; return; fi
+    if [ "$A2" -gt "$B2" ]; then echo 1; return; fi
+    if [ "$A2" -lt "$B2" ]; then echo -1; return; fi
+    if [ "$A3" -gt "$B3" ]; then echo 1; return; fi
+    if [ "$A3" -lt "$B3" ]; then echo -1; return; fi
+    echo 0
+}
+
+is_semver() {
+    echo "$1" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'
+}
+
+cmd_check() {
+    if ! clock_sane; then
+        write_state <<EOF
+{"phase":"error","error":"time not synced"}
+EOF
+        exit 0
+    fi
+
+    if ! acquire_lock; then
+        write_state <<EOF
+{"phase":"error","error":"another OTA operation is already in progress"}
+EOF
+        exit 0
+    fi
+
+    BASE_URL=$(uci -q get ota.main.url)
+    ENABLED=$(uci -q get ota.main.enabled)
+
+    if [ "$ENABLED" = "0" ] || [ -z "$BASE_URL" ]; then
+        write_state <<EOF
+{"phase":"error","error":"OTA not configured"}
+EOF
+        exit 0
+    fi
+
+    rm -f "$MANIFEST_FILE" "$SIG_FILE"
+    uclient-fetch -q -O "$MANIFEST_FILE" "$BASE_URL/latest.json" 2>/dev/null
+    uclient-fetch -q -O "$SIG_FILE" "$BASE_URL/latest.json.sig" 2>/dev/null
+
+    if [ ! -s "$MANIFEST_FILE" ] || [ ! -s "$SIG_FILE" ]; then
+        write_state <<EOF
+{"phase":"error","error":"manifest fetch failed"}
+EOF
+        exit 0
+    fi
+
+    # Signature verification - nothing below this point is trusted until
+    # one of the keys in KEYS_DIR verifies the manifest/signature pair.
+    VERIFIED=0
+    for KEY in "$KEYS_DIR"/*.pub; do
+        [ -f "$KEY" ] || continue
+        if usign -V -q -m "$MANIFEST_FILE" -x "$SIG_FILE" -p "$KEY"; then
+            VERIFIED=1
+            break
+        fi
+    done
+
+    if [ "$VERIFIED" -ne 1 ]; then
+        log "SECURITY: manifest signature verification failed against all keys in $KEYS_DIR"
+        write_state <<EOF
+{"phase":"error","error":"signature verification failed"}
+EOF
+        exit 0
+    fi
+
+    . /usr/share/libubox/jshn.sh
+    json_load "$(cat "$MANIFEST_FILE")"
+    json_get_var M_BOARD board
+    json_get_var M_VERSION version
+    json_get_var M_MIN_VERSION min_version
+    json_get_var M_URL url
+    json_get_var M_SHA256 sha256
+    json_get_var M_SIZE size
+    json_get_var M_CHANGELOG changelog
+
+    LOCAL_MODEL=$(cat "$LOCAL_MODEL_FILE" 2>/dev/null | tr -d '\r\n ')
+    LOCAL_VERSION=$(cat "$LOCAL_VERSION_FILE" 2>/dev/null | tr -d '\r\n ')
+
+    if [ -z "$M_BOARD" ] || [ "$M_BOARD" != "$LOCAL_MODEL" ]; then
+        write_state <<EOF
+{"phase":"error","error":"manifest board ($M_BOARD) does not match this unit ($LOCAL_MODEL)"}
+EOF
+        exit 0
+    fi
+
+    if ! is_semver "$M_VERSION"; then
+        write_state <<EOF
+{"phase":"error","error":"manifest version is not valid semver"}
+EOF
+        exit 0
+    fi
+
+    case "$M_URL" in
+        "$BASE_URL"*) ;;
+        *)
+            log "SECURITY: manifest url ($M_URL) is outside configured base ($BASE_URL)"
+            write_state <<EOF
+{"phase":"error","error":"manifest url outside configured base"}
+EOF
+            exit 0
+            ;;
+    esac
+
+    if is_semver "$LOCAL_VERSION" && [ -n "$M_MIN_VERSION" ] && is_semver "$M_MIN_VERSION"; then
+        if [ "$(semver_cmp "$LOCAL_VERSION" "$M_MIN_VERSION")" = "-1" ]; then
+            write_state <<EOF
+{"phase":"error","error":"current version $LOCAL_VERSION is below min_version $M_MIN_VERSION required for this update"}
+EOF
+            exit 0
+        fi
+    fi
+
+    if is_semver "$LOCAL_VERSION" && [ "$(semver_cmp "$M_VERSION" "$LOCAL_VERSION")" != "1" ]; then
+        write_state <<EOF
+{"phase":"up_to_date","current":"$LOCAL_VERSION","latest":"$M_VERSION"}
+EOF
+        exit 0
+    fi
+
+    write_state <<EOF
+{"phase":"available","current":"$LOCAL_VERSION","latest":"$M_VERSION","changelog":"$M_CHANGELOG","size":$M_SIZE}
+EOF
+}
+
+cmd_download() {
+    if ! clock_sane; then
+        write_state <<EOF
+{"phase":"error","error":"time not synced"}
+EOF
+        exit 0
+    fi
+
+    if ! acquire_lock; then
+        write_state <<EOF
+{"phase":"error","error":"another OTA operation is already in progress"}
+EOF
+        exit 0
+    fi
+
+    CURRENT_PHASE=$(sed -n 's/.*"phase":"\([^"]*\)".*/\1/p' "$STATE_FILE" 2>/dev/null)
+    if [ "$CURRENT_PHASE" != "available" ]; then
+        write_state <<EOF
+{"phase":"error","error":"no verified update available - run check first"}
+EOF
+        exit 0
+    fi
+
+    # Re-read fields from the manifest already verified during check() -
+    # never re-trust a fresh unverified fetch here.
+    . /usr/share/libubox/jshn.sh
+    json_load "$(cat "$MANIFEST_FILE")"
+    json_get_var M_VERSION version
+    json_get_var M_URL url
+    json_get_var M_SHA256 sha256
+    json_get_var M_SIZE size
+    json_get_var M_CHANGELOG changelog
+    LOCAL_VERSION=$(cat "$LOCAL_VERSION_FILE" 2>/dev/null | tr -d '\r\n ')
+
+    MEM_AVAIL_KB=$(awk '/MemAvailable/ {print $2}' /proc/meminfo)
+    NEED_KB=$(( (M_SIZE / 1024) + MIN_FREE_MARGIN_KB ))
+    if [ -z "$MEM_AVAIL_KB" ] || [ "$MEM_AVAIL_KB" -lt "$NEED_KB" ]; then
+        write_state <<EOF
+{"phase":"error","error":"insufficient free RAM to download safely (have ${MEM_AVAIL_KB}kB, need ${NEED_KB}kB)"}
+EOF
+        exit 0
+    fi
+
+    rm -f "$DOWNLOAD_TMP" "$DOWNLOAD_FINAL"
+    printf '{"phase":"downloading","percent":0}' > "$STATE_FILE"
+
+    (
+        uclient-fetch -q -O "$DOWNLOAD_TMP" "$M_URL" 2>/dev/null &
+        FETCH_PID=$!
+
+        while kill -0 "$FETCH_PID" 2>/dev/null; do
+            SZ=$(stat -c%s "$DOWNLOAD_TMP" 2>/dev/null)
+            [ -z "$SZ" ] && SZ=0
+            if [ "$M_SIZE" -gt 0 ] 2>/dev/null; then
+                PCT=$(( SZ * 100 / M_SIZE ))
+                [ "$PCT" -gt 99 ] && PCT=99
+            else
+                PCT=0
+            fi
+            printf '{"phase":"downloading","percent":%s}' "$PCT" > "$STATE_FILE"
+            sleep 1
+        done
+        wait "$FETCH_PID"
+        FETCH_RC=$?
+
+        if [ "$FETCH_RC" -ne 0 ] || [ ! -s "$DOWNLOAD_TMP" ]; then
+            log "download failed (rc=$FETCH_RC) from $M_URL"
+            rm -f "$DOWNLOAD_TMP"
+            printf '{"phase":"error","error":"download failed"}' > "$STATE_FILE"
+            exit 0
+        fi
+
+        ACTUAL_SHA256=$(sha256sum "$DOWNLOAD_TMP" | awk '{print $1}')
+        if [ "$ACTUAL_SHA256" != "$M_SHA256" ]; then
+            log "SECURITY: downloaded image sha256 ($ACTUAL_SHA256) != manifest ($M_SHA256)"
+            rm -f "$DOWNLOAD_TMP"
+            printf '{"phase":"error","error":"checksum mismatch"}' > "$STATE_FILE"
+            exit 0
+        fi
+
+        printf '{"phase":"verifying"}' > "$STATE_FILE"
+        if ! sysupgrade --test "$DOWNLOAD_TMP" >/dev/null 2>&1; then
+            log "sysupgrade --test rejected downloaded image"
+            rm -f "$DOWNLOAD_TMP"
+            printf '{"phase":"error","error":"image validation failed"}' > "$STATE_FILE"
+            exit 0
+        fi
+
+        mv "$DOWNLOAD_TMP" "$DOWNLOAD_FINAL"
+        log "update $M_VERSION downloaded and validated, ready to install"
+        cat > "$STATE_FILE" <<EOF2
+{"phase":"ready","current":"$LOCAL_VERSION","latest":"$M_VERSION","changelog":"$M_CHANGELOG"}
+EOF2
+    ) &
+
+    cat "$STATE_FILE"
+}
+
+cmd_install() {
+    CURRENT_PHASE=$(sed -n 's/.*"phase":"\([^"]*\)".*/\1/p' "$STATE_FILE" 2>/dev/null)
+    if [ "$CURRENT_PHASE" != "ready" ]; then
+        write_state <<EOF
+{"phase":"error","error":"no validated update ready to install"}
+EOF
+        exit 0
+    fi
+
+    if ! acquire_lock; then
+        write_state <<EOF
+{"phase":"error","error":"another OTA operation is already in progress"}
+EOF
+        exit 0
+    fi
+
+    if [ ! -f "$DOWNLOAD_FINAL" ]; then
+        write_state <<EOF
+{"phase":"error","error":"validated image missing"}
+EOF
+        exit 0
+    fi
+
+    log "handing off $DOWNLOAD_FINAL to $UPGRADE_SCRIPT for flashing"
+    exec "$UPGRADE_SCRIPT" "$DOWNLOAD_FINAL"
+}
+
+cmd_status() {
+    if [ -f "$STATE_FILE" ]; then
+        cat "$STATE_FILE"
+    else
+        LOCAL_VERSION=$(cat "$LOCAL_VERSION_FILE" 2>/dev/null | tr -d '\r\n ')
+        printf '{"phase":"idle","current":"%s"}' "$LOCAL_VERSION"
+    fi
+}
+
+case "$1" in
+    check)   cmd_check ;;
+    download) cmd_download ;;
+    install) cmd_install ;;
+    status)  cmd_status ;;
+    *)
+        echo "Usage: clourney-ota {check|download|install|status}" >&2
+        exit 1
+        ;;
+esac

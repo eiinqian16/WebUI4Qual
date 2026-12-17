@@ -1,0 +1,35 @@
+#!/bin/sh
+# /usr/sbin/ap-isolation-apply
+#
+# Applies wireless.<section>.bridge_isolate to the Linux bridge port of each
+# access-point interface by writing /sys/class/net/<ifname>/brport/isolated
+# (kernel >= 4.18). Isolated bridge ports cannot forward to each other, only
+# to non-isolated ports (router, uplink, wired LAN), so clients on different
+# isolated SSIDs cannot reach each other.
+#
+# Fallback for netifd builds that do not handle the bridge_isolate option
+# themselves; harmless where they do. Run after every Wi-Fi (re)start - the
+# bridge port is re-created with the flag cleared - so it is called from
+# set_ap_isolation.sh and from /etc/hotplug.d/net/30-ap-isolation.
+
+status=$(ubus call network.wireless status 2>/dev/null)
+[ -n "$status" ] || exit 0
+
+for s in $(uci -q show wireless | sed -n 's/^wireless\.\([^.=]*\)=wifi-iface$/\1/p'); do
+    [ "$(uci -q get wireless.$s.mode)" = "ap" ] || continue
+
+    want=$(uci -q get wireless.$s.bridge_isolate)
+    [ "$want" = "1" ] || want=0
+
+    ifname=$(echo "$status" | jsonfilter -e "@[*].interfaces[@.section='$s'].ifname" 2>/dev/null | head -n1)
+    [ -n "$ifname" ] || continue
+
+    flag="/sys/class/net/$ifname/brport/isolated"
+    [ -w "$flag" ] || continue
+
+    if [ "$(cat "$flag" 2>/dev/null)" != "$want" ]; then
+        echo "$want" > "$flag" && logger -t ap-isolation "$ifname ($s): bridge port isolated=$want"
+    fi
+done
+
+exit 0

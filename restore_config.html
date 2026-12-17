@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Restore Config</title>
+    <link rel="stylesheet" href="css/system.css">
+</head>
+
+<body>
+    <div class="box br-card">
+        <h1 data-i18n="restore.backup_title">Backup Configuration</h1>
+        <p class="description" data-i18n="restore.backup_desc">Backup configuration as compressed folder</p>
+        <hr>
+        <div id="backup">
+            <label class="br-option" for="dlLocal">
+                <span class="br-switch">
+                    <input type="checkbox" id="dlLocal">
+                    <span class="br-slider"></span>
+                </span>
+                <span class="br-option-text">
+                    <span class="br-option-title" data-i18n="restore.download_local">Download to local PC</span>
+                    <span class="br-option-desc" data-i18n="restore.download_local_desc">Also save a copy of the backup file to this computer.</span>
+                </span>
+            </label>
+            <button class="btn-save br-action" onclick="backup_config()" data-i18n="restore.backup_title">Backup Configuration</button>
+        </div>
+    </div>
+
+    <div class="box br-card">
+        <h1 data-i18n="restore.restore_title">Restore Configuration</h1>
+        <p class="description" data-i18n="restore.restore_desc">Restore Configuration from file</p>
+        <hr>
+        <div id="restore">
+            <label class="br-file" for="backupFile">
+                <input type="file" id="backupFile" accept=".tar.gz" onchange="showBackupFileName(this)">
+                <span class="br-file-icon" aria-hidden="true">
+                    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </span>
+                <span class="br-file-text">
+                    <span class="br-file-title" data-i18n="restore.choose_file">Choose a backup file</span>
+                    <span class="br-file-name" id="backupFileName" data-i18n="restore.file_hint">.tar.gz backup created by this router</span>
+                </span>
+            </label>
+            <div id="loading-overlay">
+                <div class="loading-spinner"></div>
+                <div id="loading-text">Compex</div>
+            </div>
+            <button class="btn-save br-action" onclick="uploadBackup()" data-i18n="common.upload">Upload</button>
+            <div id="backup-popup" class="popup hidden">
+                <div class="popup-content br-popup">
+                    <h3 data-i18n="restore.backup_upload_title">Backup Upload</h3>
+                    <p class="br-popup-desc" data-i18n="restore.check_hash_desc">Please check hash of upload.</p>
+                    <div class="br-hash">
+                        <span class="br-hash-label" data-i18n="restore.md5_colon">MD5: </span>
+                        <span class="br-hash-value" id="md5sum"></span>
+                    </div>
+                    <div class="br-hash">
+                        <span class="br-hash-label" data-i18n="restore.sha256_colon">SHA256: </span>
+                        <span class="br-hash-value" id="sha256sum"></span>
+                    </div>
+                    <div class="br-popup-actions">
+                        <button class="btn-save" onclick="confirmBackup()" data-i18n="restore.restore_button">Restore</button>
+                        <button class="btn-cancel-modal" onclick="closePopup()" data-i18n="common.cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            <div id="uploadStatus"></div>
+        </div>
+    </div>
+</body>
+
+</html>

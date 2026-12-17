@@ -1,0 +1,8 @@
+{
+  "name": "Airion Web GUI",
+  "description": "Embedded router management console for configuring wireless, cellular modem, LAN/WAN networks, DHCP, EzMesh, and system diagnostics.",
+  "permissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
